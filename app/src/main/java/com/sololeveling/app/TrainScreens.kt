@@ -367,7 +367,7 @@ fun TrainScreen() {
                 Text("Gym", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
             Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1a1a1a))) {
-                listOf("Workout", "History").forEachIndexed { i, name ->
+                listOf("Workout", "History", "Report").forEachIndexed { i, name ->
                     Box(
                         modifier = Modifier.weight(1f).clickable { tab = i }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
@@ -391,8 +391,10 @@ fun TrainScreen() {
                     onStarted = { session = it; minimized = false },
                     onEdit = { editId = it }
                 )
-            } else {
+            } else if (tab == 1) {
                 TrHistoryTab(reloadKey, onOpenDetail = { detailId = it })
+            } else {
+                TrReportTab()
             }
         }
     }
