@@ -4898,10 +4898,11 @@ val DELIVERY_BREAKFAST_MEALS = listOf(
     Meal(
         name = "Protein Shake (Double)",
         mealType = "Breakfast",
-        macros = Macros(calories = 515, protein = 65, fat = 14, netCarbs = "31"),
+        macros = Macros(calories = 565, protein = 67, fat = 18, netCarbs = "32"),
         ingredients = listOf(
             "2.5 scoops (approx. 93g) RYSE Loaded Protein powder",
             "1 whole banana (~120g peeled), frozen",
+            "1 tbsp chia seeds (~12g)",
             "1 tbsp cocoa powder",
             "7g pecans (about 1 tbsp chopped, ~10 halves)",
             "Swerve sweetener, to taste (start with 1-2 tsp)",
@@ -4909,9 +4910,9 @@ val DELIVERY_BREAKFAST_MEALS = listOf(
         ),
         steps = listOf(
             MealStep("Measure the Base", "Pour 8 to 12 oz cold water into the Ninja blender jar."),
-            MealStep("Add Everything", "Add the frozen banana, 2.5 scoops RYSE powder, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
+            MealStep("Add Everything", "Add the frozen banana, 2.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
             MealStep("Blend", "Blend 20-30 seconds until smooth."),
-            MealStep("Finish", "Let it sit 30 seconds for foam to settle, then pour and drink.\n\nWeigh the powder (93g) instead of eyeballing a half scoop. The shake will be thick from the extra powder and full banana, so add a splash more water if needed. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
+            MealStep("Finish", "Let it sit about 10 minutes so the chia gels and thickens, then stir, pour, and drink. Never eat chia dry.\n\nWeigh the powder (93g) instead of eyeballing a half scoop. The shake will be thick from the extra powder and full banana, so add a splash more water if needed. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
         )
     )
 )
@@ -4949,10 +4950,11 @@ val BREAKFAST_MEALS = listOf(
     Meal(
         name = "Protein Shake",
         mealType = "Breakfast",
-        macros = Macros(calories = 325, protein = 40, fat = 10, netCarbs = "17"),
+        macros = Macros(calories = 375, protein = 42, fat = 14, netCarbs = "18"),
         ingredients = listOf(
             "1.5 scoops (approx. 56g) RYSE Loaded Protein powder",
             "1/2 banana (~60g peeled), frozen",
+            "1 tbsp chia seeds (~12g)",
             "1 tbsp cocoa powder",
             "7g pecans (about 1 tbsp chopped, ~10 halves)",
             "Swerve sweetener, to taste (start with 1-2 tsp)",
@@ -4960,9 +4962,9 @@ val BREAKFAST_MEALS = listOf(
         ),
         steps = listOf(
             MealStep("Measure the Base", "Pour 8 to 12 oz cold water into the Ninja blender jar."),
-            MealStep("Add Everything", "Add the frozen banana, 1.5 scoops RYSE powder, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
+            MealStep("Add Everything", "Add the frozen banana, 1.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
             MealStep("Blend", "Blend 20-30 seconds until smooth."),
-            MealStep("Finish", "Let it sit 30 seconds for foam to settle, then pour and drink.\n\nWeigh the powder (56g) instead of eyeballing a half scoop. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
+            MealStep("Finish", "Let it sit about 10 minutes so the chia gels and thickens, then stir, pour, and drink. Never eat chia dry.\n\nWeigh the powder (56g) instead of eyeballing a half scoop. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
         )
     )
 )
