@@ -5251,10 +5251,10 @@ fun DietListScreen(deliveryDiet: Boolean, onToggleDiet: () -> Unit, backupDinner
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,385" else if (deliveryDiet) "2,355" else if (backupDinner) "2,065" else "2,035", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "150g" else if (deliveryDiet) "150g" else if (backupDinner) "155g" else "155g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "120g" else if (deliveryDiet) "123g" else if (backupDinner) "108g" else "111g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Net Carbs", macroPlus(if (deliveryDiet && backupDinner) "170g" else if (deliveryDiet) "149g" else if (backupDinner) "104.5g" else "83.5g", if (deliveryDiet && lateSnack) 41.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,435" else if (deliveryDiet) "2,405" else if (backupDinner) "2,115" else "2,085", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "152g" else if (deliveryDiet) "152g" else if (backupDinner) "157g" else "157g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "124g" else if (deliveryDiet) "127g" else if (backupDinner) "112g" else "115g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Net Carbs", macroPlus(if (deliveryDiet && backupDinner) "171g" else if (deliveryDiet) "150g" else if (backupDinner) "105.5g" else "84.5g", if (deliveryDiet && lateSnack) 41.0 else 0.0), Modifier.weight(1f))
                 }
             }
         }
