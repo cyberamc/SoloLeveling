@@ -4898,19 +4898,18 @@ val DELIVERY_BREAKFAST_MEALS = listOf(
     Meal(
         name = "Protein Shake (Double)",
         mealType = "Breakfast",
-        macros = Macros(calories = 565, protein = 67, fat = 18, netCarbs = "32"),
+        macros = Macros(calories = 515, protein = 66, fat = 13, netCarbs = "32"),
         ingredients = listOf(
             "2.5 scoops (approx. 93g) RYSE Loaded Protein powder",
             "1 whole banana (~120g peeled), frozen",
             "1 tbsp chia seeds (~12g)",
             "1 tbsp cocoa powder",
-            "7g pecans (about 1 tbsp chopped, ~10 halves)",
             "Swerve sweetener, to taste (start with 1-2 tsp)",
             "8 to 12 oz cold water"
         ),
         steps = listOf(
             MealStep("Measure the Base", "Pour 8 to 12 oz cold water into the Ninja blender jar."),
-            MealStep("Add Everything", "Add the frozen banana, 2.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
+            MealStep("Add Everything", "Add the frozen banana, 2.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, and Swerve to taste."),
             MealStep("Blend", "Blend 20-30 seconds until smooth."),
             MealStep("Finish", "Let it sit about 10 minutes so the chia gels and thickens, then stir, pour, and drink. Never eat chia dry.\n\nWeigh the powder (93g) instead of eyeballing a half scoop. The shake will be thick from the extra powder and full banana, so add a splash more water if needed. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
         )
@@ -4950,19 +4949,18 @@ val BREAKFAST_MEALS = listOf(
     Meal(
         name = "Protein Shake",
         mealType = "Breakfast",
-        macros = Macros(calories = 375, protein = 42, fat = 14, netCarbs = "18"),
+        macros = Macros(calories = 325, protein = 41, fat = 9, netCarbs = "18"),
         ingredients = listOf(
             "1.5 scoops (approx. 56g) RYSE Loaded Protein powder",
             "1/2 banana (~60g peeled), frozen",
             "1 tbsp chia seeds (~12g)",
             "1 tbsp cocoa powder",
-            "7g pecans (about 1 tbsp chopped, ~10 halves)",
             "Swerve sweetener, to taste (start with 1-2 tsp)",
             "8 to 12 oz cold water"
         ),
         steps = listOf(
             MealStep("Measure the Base", "Pour 8 to 12 oz cold water into the Ninja blender jar."),
-            MealStep("Add Everything", "Add the frozen banana, 1.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, 7g pecans, and Swerve to taste."),
+            MealStep("Add Everything", "Add the frozen banana, 1.5 scoops RYSE powder, 1 tbsp chia seeds, 1 tbsp cocoa powder, and Swerve to taste."),
             MealStep("Blend", "Blend 20-30 seconds until smooth."),
             MealStep("Finish", "Let it sit about 10 minutes so the chia gels and thickens, then stir, pour, and drink. Never eat chia dry.\n\nWeigh the powder (56g) instead of eyeballing a half scoop. RYSE already has cocoa in it, so taste first and cut back the added cocoa if it's rich enough.")
         )
@@ -5251,9 +5249,9 @@ fun DietListScreen(deliveryDiet: Boolean, onToggleDiet: () -> Unit, backupDinner
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,435" else if (deliveryDiet) "2,405" else if (backupDinner) "2,115" else "2,085", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "152g" else if (deliveryDiet) "152g" else if (backupDinner) "157g" else "157g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "124g" else if (deliveryDiet) "127g" else if (backupDinner) "112g" else "115g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,385" else if (deliveryDiet) "2,355" else if (backupDinner) "2,065" else "2,035", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "151g" else if (deliveryDiet) "151g" else if (backupDinner) "156g" else "156g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "119g" else if (deliveryDiet) "122g" else if (backupDinner) "107g" else "110g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
                     MacroBox("Net Carbs", macroPlus(if (deliveryDiet && backupDinner) "171g" else if (deliveryDiet) "150g" else if (backupDinner) "105.5g" else "84.5g", if (deliveryDiet && lateSnack) 41.0 else 0.0), Modifier.weight(1f))
                 }
             }
