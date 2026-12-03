@@ -2599,6 +2599,8 @@ fun mmssToSecs(t: String): Int { val p = t.split(":"); return if (p.size == 2) (
 fun TimerDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("timer_presets", android.content.Context.MODE_PRIVATE)
+    // one-time: slot 5 used to be Foot Soak, so drop its saved time and let Study start at 25:00
+    if (!prefs.getBoolean("study_timer_v1", false)) prefs.edit().remove("preset_5").putBoolean("study_timer_v1", true).apply()
     // Two presets (editable). label -> default minutes.
     // label, default minutes, notification text when it finishes
     val presets = listOf(
@@ -2607,7 +2609,7 @@ fun TimerDialog(onDismiss: () -> Unit) {
         Triple("Legs Up The Wall", 5 * 60, "Legs up the wall done — next: read"),
         Triple("Read A Book", 20 * 60, "Reading done — lights out soon"),
         Triple("Wall Sit", 30, "Wall sit complete"),
-        Triple("Foot Soak", 15 * 60, "Foot soak complete")
+        Triple("Study", 25 * 60, "Study block done - take a 5 minute break")
     )
     var selected by remember { mutableStateOf(0) }
     var seconds by remember { mutableStateOf(secsToMmss(presets[0].second)) }
