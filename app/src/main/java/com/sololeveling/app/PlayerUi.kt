@@ -2924,6 +2924,9 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         }
                     )
                 }
+                EntertainmentRow(wpDone.contains("study"), wpDone.contains("meditate"))
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
+                RewardFundCard(willpowerTick, readOnly)
                 extra()
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
                 Row(
