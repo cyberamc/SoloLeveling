@@ -392,14 +392,14 @@ object MorningBrief {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val soundUri = android.net.Uri.parse(
-            "android.resource://${context.packageName}/raw/morning_alarm"
+            "android.resource://${context.packageName}/raw/wake_chime_v1"
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("🌅 Break the pattern today")
-            .setContentText("or the loop will repeat tomorrow.")
+            .setContentTitle("Wake up")
+            .setContentText("Tap to see your tasks for today.")
             .setStyle(NotificationCompat.BigTextStyle()
-                .bigText("or the loop will repeat tomorrow.\n\nTap to see your tasks for today."))
+                .bigText("Tap to see your tasks for today."))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setSound(soundUri)

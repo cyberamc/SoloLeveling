@@ -129,8 +129,8 @@ class MorningAlarmService : Service() {
         )
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(if (alarmType == TYPE_EVENING) "Time to turn off TV" else "🌅 Break the pattern today")
-            .setContentText(if (alarmType == TYPE_EVENING) "Go to bed by 9:45 PM for optimal rest." else "or the loop will repeat tomorrow.")
+            .setContentTitle(if (alarmType == TYPE_EVENING) "Time to turn off TV" else "Wake up")
+            .setContentText(if (alarmType == TYPE_EVENING) "Go to bed by 9:45 PM for optimal rest." else "Tap to see your tasks for today.")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
@@ -147,7 +147,7 @@ class MorningAlarmService : Service() {
 
         // Play audio at max volume, looping
         try {
-            val afd = resources.openRawResourceFd(R.raw.morning_alarm)
+            val afd = resources.openRawResourceFd(if (alarmType == TYPE_EVENING) R.raw.morning_alarm else R.raw.wake_chime_v1)
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
