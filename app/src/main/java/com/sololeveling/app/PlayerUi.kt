@@ -3748,13 +3748,20 @@ fun MorningBriefOverlay(onDismiss: () -> Unit) {
             }
 
             Spacer(Modifier.height(32.dp))
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3b82f6)),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+            // BRIEF_MESSAGES
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .background(Color(0xFF111827))
+                    .clickable { onDismiss() }
+                    .padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 12.dp)
             ) {
-                Text("Let\u2019s Go \u2192", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Aaron, remember who you\u2019re becoming when the urge hits. It steals your time and drags you backward. Focus on your study.", color = Color(0xFFe6e6f2), fontSize = 15.sp, lineHeight = 22.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("If you\u2019re going to vape, walk while you do it. Sitting at the computer is how the slacking starts.", color = Color(0xFFe6e6f2), fontSize = 15.sp, lineHeight = 22.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("TAP TO CLOSE", color = Color(0xFF6b7689), fontSize = 11.sp, letterSpacing = 1.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
     }
