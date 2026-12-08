@@ -502,11 +502,68 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
     }
 }
 
+// Regular "your brief is ready" notification (default sound), shown 10 minutes after the morning alarm (BRIEF_LATER).
+object MorningBriefLater {
+    const val ACTION_LATER = "com.sololeveling.app.MORNING_BRIEF_LATER"
+    private const val CHANNEL_ID = "morning_brief_later"
+    private const val REQ_CODE = 9003
+    private const val NOTIF_ID = 9004
+
+    fun schedule(context: Context, minutes: Int = 10) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, MorningBriefReceiver::class.java).apply { action = ACTION_LATER }
+        val pi = PendingIntent.getBroadcast(
+            context, REQ_CODE, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val atMillis = System.currentTimeMillis() + minutes * 60_000L
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            } else {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            }
+        } catch (e: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+        }
+    }
+
+    fun show(context: Context) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(CHANNEL_ID, "Morning Brief Ready", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Your morning brief is ready"
+            }
+            nm.createNotificationChannel(channel)
+        }
+        val openIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("navigate_to", "morning_brief")
+        }
+        val contentPi = PendingIntent.getActivity(
+            context, NOTIF_ID, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("Morning brief")
+            .setContentText("Tap to see today's overview.")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(contentPi)
+            .build()
+        nm.notify(NOTIF_ID, notification)
+    }
+}
+
 class MorningBriefReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == MorningBriefLater.ACTION_LATER) { MorningBriefLater.show(context); return }
         if (intent.action != MorningBrief.ACTION_FIRE) return
         // Start the alarm service (plays audio, shows full-screen)
         MorningAlarmService.start(context)
+        MorningBriefLater.schedule(context, 10)
         // Reschedule for tomorrow since we use setExact (not setRepeating)
         val prefs = context.getSharedPreferences("morning_brief", Context.MODE_PRIVATE)
         val hour = prefs.getInt("alarm_hour", 5)

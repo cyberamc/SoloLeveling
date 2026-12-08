@@ -94,7 +94,7 @@ class MorningAlarmService : Service() {
         // Build dismiss intent — opens MainActivity with morning brief overlay and stops alarm
         val dismissIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("navigate_to", alarmType)
+            putExtra("navigate_to", if (alarmType == TYPE_MORNING) "morning_dismiss" else alarmType)
         }
         val dismissPi = PendingIntent.getActivity(
             this, 0, dismissIntent,
@@ -110,7 +110,7 @@ class MorningAlarmService : Service() {
         // Open app intent for notification tap
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("navigate_to", alarmType)
+            putExtra("navigate_to", if (alarmType == TYPE_MORNING) "morning_dismiss" else alarmType)
         }
         val openPi = PendingIntent.getActivity(
             this, 1, openIntent,
@@ -130,7 +130,7 @@ class MorningAlarmService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(if (alarmType == TYPE_EVENING) "Time to turn off TV" else "Wake up")
-            .setContentText(if (alarmType == TYPE_EVENING) "Go to bed by 9:45 PM for optimal rest." else "Tap to see your tasks for today.")
+            .setContentText(if (alarmType == TYPE_EVENING) "Go to bed by 9:45 PM for optimal rest." else "Your brief arrives in 10 minutes.")
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
