@@ -222,6 +222,99 @@ fun StepsGuideButton() {
     }
 }
 
+/*HYDRATION_GUIDE*/
+private val HYDRATION_PLANS: List<Pair<String, List<Pair<String, Int>>>> = listOf(
+    "WFH Gym" to listOf(
+        "AM Supplement Drink" to 20,
+        "" to 0,
+        "Gym Drink" to 20,
+        "Study HR 1 Drink" to 20,
+        "Study HR 2 Drink" to 20,
+        "" to 0,
+        "AM Fiber Drink" to 20,
+        "" to 0,
+        "Work Early Drink" to 20,
+        "Work Mid Drink" to 20,
+        "Late Drink" to 28,
+        "" to 0,
+        "PM Fiber Drink" to 20,
+        "PM Supplement Drink" to 12
+    ),
+    "WFH Rest" to listOf(
+        "AM Supplement Drink" to 20,
+        "" to 0,
+        "After Plasma Drink" to 20,
+        "Study HR 1 Drink" to 20,
+        "Study HR 2 Drink" to 20,
+        "" to 0,
+        "AM Fiber Drink" to 20,
+        "" to 0,
+        "Work Early Drink" to 20,
+        "Work Mid Drink" to 20,
+        "Late Drink" to 28,
+        "" to 0,
+        "PM Fiber Drink" to 20,
+        "PM Supplement Drink" to 12
+    ),
+    "Delivery" to listOf(
+        "AM Supplement Drink" to 20,
+        "" to 0,
+        "Gym Drink" to 20,
+        "Warehouse Drink" to 20,
+        "After Breakfast Drink" to 20,
+        "Early Afternoon Drink" to 20,
+        "Mid Afternoon Drink" to 20,
+        "End Shift / Going Home Drink" to 28,
+        "" to 0,
+        "PM Fiber Drink" to 20,
+        "PM Supplement Drink" to 12
+    )
+)
+
+@Composable
+fun HydrationGuideButton() {
+    var showHydration by remember { mutableStateOf(false) }
+    Text(
+        text = "\uD83D\uDCA7",
+        fontSize = 18.sp,
+        modifier = Modifier.clickable { showHydration = true }.padding(horizontal = 2.dp)
+    )
+    if (showHydration) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showHydration = false },
+            containerColor = Color(0xFF0c1220),
+            title = { Text("Hydration Schedule", color = Color(0xFF4FC3F7), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    HYDRATION_PLANS.forEachIndexed { idx, (plan, drinks) ->
+                        if (idx > 0) Spacer(Modifier.height(16.dp))
+                        Text(
+                            plan + " \u2014 " + drinks.sumOf { it.second }.toString() + " oz",
+                            color = Color(0xFF4FC3F7), fontWeight = FontWeight.Bold, fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        drinks.forEach { (name, oz) ->
+                            if (name.isEmpty()) {
+                                Spacer(Modifier.height(10.dp))
+                            } else {
+                                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(name, color = Color(0xFFe2e8f0), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    Text(oz.toString() + " oz", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showHydration = false }) {
+                    Text("Close", color = Color(0xFF4FC3F7))
+                }
+            }
+        )
+    }
+}
+
 @Composable
 fun TasksScreen() {
     var refreshTrigger by remember { mutableIntStateOf(0) }
@@ -498,6 +591,7 @@ fun TasksScreen() {
                     OathLanternButton()
                     ClothesButton()
                     StepsGuideButton()
+                    HydrationGuideButton()
                     Text( /*CO2_MOVED*/
                         text = "🥤",
                         fontSize = 18.sp,
