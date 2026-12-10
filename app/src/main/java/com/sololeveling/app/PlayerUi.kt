@@ -2480,13 +2480,6 @@ fun ConfidenceMeter(refreshKey: Int) {
                     "Every day that passes" to "-3"
                 )
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    Text("RECENT", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A8A8A), letterSpacing = 1.5.sp)
-                    if (s.recent.isEmpty()) {
-                        Text("No entries yet", fontSize = 13.sp, color = Color(0xFF8A8A8A), modifier = Modifier.padding(vertical = 3.dp))
-                    } else {
-                        s.recent.forEach { line -> Text(line, fontSize = 13.sp, color = Color(0xFFD0D0D0), modifier = Modifier.padding(vertical = 3.dp)) }
-                    }
-                    Spacer(Modifier.height(12.dp))
                     Text("ADDS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4ADE80), letterSpacing = 1.5.sp)
                     adds.forEach { (what, pts) ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -2506,7 +2499,7 @@ fun ConfidenceMeter(refreshKey: Int) {
                     Text("Capped at 100, never below 0. Missed Study / Steps / Diet / Water / Meditation and a reset streak are checked at midnight.", fontSize = 11.sp, color = Color(0xFF8A8A8A))
                 }
               } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         WpMenuButton("View streaks  \u203A", Color(0xFF4FD1C5)) {
                             wpStreaks = null
                             showWpStreaks = true
@@ -2518,6 +2511,14 @@ fun ConfidenceMeter(refreshKey: Int) {
                             wpScope.launch { wpHistory = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchWillpowerHistory() } }
                         }
                         WpMenuButton("Rewards & penalties  \u203A", Color(0xFFFFD700)) { showWpRewards = true }
+                        /*WP_RECENT2*/ /*RECENT_YEST_APP*/
+                        Spacer(Modifier.height(2.dp))
+                        Text("YESTERDAY", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A8A8A), letterSpacing = 1.5.sp)
+                        if (s.recent.isEmpty()) {
+                            Text("Nothing logged yesterday", fontSize = 13.sp, color = Color(0xFF8A8A8A))
+                        } else {
+                            s.recent.forEach { line -> Text(line, fontSize = 13.sp, color = Color(0xFFD0D0D0)) }
+                        }
                     }
                 }
             }
