@@ -2460,23 +2460,26 @@ fun ConfidenceMeter(refreshKey: Int) {
                     }
                 }
               } else if (showWpRewards) {
+                /*WP_RULES_TEXT*/
                 val adds = listOf(
                     "Each day you hold the line" to "+5",
                     "Weight loss logged (10 per lb lost)" to "+5 min",
-                    "Study marked successful" to "+3",
+                    "Study (success by default; Fri/Sat only if logged)" to "+3",
                     "10,000 Steps marked successful" to "+3",
-                    "Diet on plan all day (checked at midnight)" to "+3",
-                    "Finished Water Flask marked successful" to "+3",
-                    "Meditation marked successful" to "+3",
+                    "Diet on plan (success by default)" to "+3",
+                    "Water flask (success by default)" to "+3",
+                    "Meditation (success by default)" to "+3",
+                    "Foot Care (success by default)" to "+3",
                     "New gym PR (once per lift per day)" to "+5"
                 )
                 val cuts = listOf(
                     "Held The Line streak resets" to "-10",
-                    "Day ends with no Study success" to "-3",
+                    "Study marked failed (not Fri/Sat)" to "-3",
                     "Day ends with no 10,000 Steps" to "-3",
-                    "Diet marked failed (checked at midnight)" to "-3",
-                    "Day ends with no Water flask" to "-3",
-                    "Day ends with no Meditation" to "-3",
+                    "Diet marked failed" to "-3",
+                    "Water flask marked failed" to "-3",
+                    "Meditation marked failed" to "-3",
+                    "Foot Care marked failed (restarts the 28 days)" to "-3",
                     "Every day that passes" to "-3"
                 )
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -2496,7 +2499,7 @@ fun ConfidenceMeter(refreshKey: Int) {
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("Capped at 100, never below 0. Missed Study / Steps / Diet / Water / Meditation and a reset streak are checked at midnight.", fontSize = 11.sp, color = Color(0xFF8A8A8A))
+                    Text("Long-press a task to mark it failed; unmarked tasks count as success at midnight. Steps must be logged. Capped at 100, never below 0.", fontSize = 11.sp, color = Color(0xFF8A8A8A))
                 }
               } else {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
