@@ -2777,6 +2777,7 @@ fun HeldTheLineRow(quest: Quest, onCompleteToggle: () -> Unit) {
 
 @Composable
 fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", readOnly: Boolean = false, dropoff: Boolean = false, late: Boolean = false, extra: @Composable () -> Unit = {}) {
+    /*WP_DEFAULT_APP*/
     var data by remember(weekday, haircut, dropoff, late) { mutableStateOf<TodayRoutine?>(null) }
     /*ROUTINE_COLLAPSE*/ var routineOpen by remember(weekday, haircut, dropoff, late) { mutableStateOf(readOnly) }
 
@@ -2844,7 +2845,7 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         if (ok) {
                             wpDone = if (undo) wpDone - type else wpDone + type
                             willpowerTick++
-                            android.widget.Toast.makeText(wpContext, (if (undo) "Unmarked" else if (type == "dietfail") "Marked as failed" else "Marked successful \u2713"), android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(wpContext, (if (undo) "Unmarked" else if (type.endsWith("fail")) "Marked as failed" else "Marked successful \u2713"), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -2861,11 +2862,11 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                     Column {
                         d.study.forEach { s ->
                             Text(
-                                text = (if (wpDone.contains("study")) "\u2713 " else "") + "Study Time ~ $s",
+                                text = if (weekday == 5 || weekday == 6) ((if (wpDone.contains("study")) "\u2713 " else "") + "Study Time ~ $s") else (if (wpDone.contains("studyfail")) "Study Time ~ $s [FAILED]" else "Study Time ~ $s"),
                                 fontSize = 14.sp,
-                                color = if (wpDone.contains("study")) Color(0xFF4ade80) else Color(0xFFe0e0f0),
+                                color = if (weekday == 5 || weekday == 6) (if (wpDone.contains("study")) Color(0xFF4ade80) else Color(0xFFe0e0f0)) else (if (wpDone.contains("studyfail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0)),
                                 modifier = Modifier.pointerInput(Unit) {
-                                    detectTapGestures(onLongPress = { wpMark("study") })
+                                    detectTapGestures(onLongPress = { wpMark(if (weekday == 5 || weekday == 6) "study" else "studyfail") })
                                 }
                             )
                         }
@@ -2903,11 +2904,11 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         modifier = Modifier.width(76.dp)
                     )
                     Text(
-                        text = (if (wpDone.contains("water")) "\u2713 " else "") + "Finished Water Flask",
+                        text = if (wpDone.contains("waterfail")) "Finished Water Flask [FAILED]" else "Finished Water Flask",
                         fontSize = 14.sp,
-                        color = if (wpDone.contains("water")) Color(0xFF4ade80) else Color(0xFFe0e0f0),
+                        color = if (wpDone.contains("waterfail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
                         modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { wpMark("water") })
+                            detectTapGestures(onLongPress = { wpMark("waterfail") })
                         }
                     )
                 }
@@ -2923,17 +2924,15 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         modifier = Modifier.width(76.dp)
                     )
                     Text(
-                        text = (if (wpDone.contains("meditate")) "\u2713 " else "") + "Meditation ~ 1 Minute",
+                        text = if (wpDone.contains("meditatefail")) "Meditation ~ 1 Minute [FAILED]" else "Meditation ~ 1 Minute",
                         fontSize = 14.sp,
-                        color = if (wpDone.contains("meditate")) Color(0xFF4ade80) else Color(0xFFe0e0f0),
+                        color = if (wpDone.contains("meditatefail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
                         modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { wpMark("meditate") })
+                            detectTapGestures(onLongPress = { wpMark("meditatefail") })
                         }
                     )
                 }
-                EntertainmentRow(wpDone.contains("study"), wpDone.contains("meditate"))
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
-                RewardFundCard(willpowerTick, readOnly)
                 extra()
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
                 Row(
