@@ -406,7 +406,6 @@ fun TasksScreen() {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
             ) {
-                OathLanternButton()
                 Text(
                     text = "📝",
                     fontSize = 18.sp,
@@ -428,8 +427,6 @@ fun TasksScreen() {
                         .clickable { showWeightScreen = true }
                         .padding(horizontal = 2.dp)
                 )
-                ClothesButton()
-                StepsGuideButton()
                 RaveButton { showRave = true }
                 Text(
                     text = "⏱️",
@@ -497,6 +494,10 @@ fun TasksScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
                 ) {
+                    /*ICONS_HIDDEN*/
+                    OathLanternButton()
+                    ClothesButton()
+                    StepsGuideButton()
                     Text( /*CO2_MOVED*/
                         text = "🥤",
                         fontSize = 18.sp,
