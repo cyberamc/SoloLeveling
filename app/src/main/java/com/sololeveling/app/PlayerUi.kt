@@ -4617,6 +4617,104 @@ fun deleteWeightEntry(id: Int): Boolean {
     } catch (e: Exception) { false }
 }
 
+/*WEIGHT_TREND*/
+private const val WEIGHT_GOAL_LBS = 150f
+// "On track" = losing at least this many lbs per week. Change it here if you want a different pace.
+private const val WEIGHT_TARGET_PACE = 0.5f
+/*WEIGHT_STRETCH*/ // Stretch goal: this pace or faster shows AHEAD OF PACE.
+private const val WEIGHT_STRETCH_PACE = 1.0f
+
+private fun weightDayNum(date: String): Long? {
+    return try {
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        f.parse(date)!!.time / 86400000L
+    } catch (e: Exception) { null }
+}
+
+private fun weightFmtUtc(ms: Long, pattern: String): String {
+    val f = java.text.SimpleDateFormat(pattern, java.util.Locale.US)
+    f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+    return f.format(java.util.Date(ms))
+}
+
+@Composable
+private fun WeightTrendRow(label: String, value: String, valueColor: Color) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Color(0xFF94a3b8), fontSize = 13.sp)
+        Text(value, color = valueColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun WeightTrendCard(entries: List<WeightEntry>) {
+    // Group weigh-ins into Monday-Sunday weeks (epoch day 0 was a Thursday) and average each week.
+    val byWeek = java.util.TreeMap<Long, MutableList<Float>>()
+    for (e in entries) {
+        val d = weightDayNum(e.date) ?: continue
+        byWeek.getOrPut(Math.floorDiv(d + 3L, 7L)) { mutableListOf() }.add(e.weightLbs)
+    }
+    if (byWeek.isEmpty()) return
+    val lastWeek: Long = byWeek.lastKey()
+    val weeks: List<Long> = (0L..3L).map { lastWeek - it }            // newest first
+    val avgs: List<Float?> = weeks.map { w -> byWeek[w]?.let { l -> l.sum() / l.size } }
+    val pts = weeks.indices.mapNotNull { i -> avgs[i]?.let { Pair(weeks[i], it) } }
+
+    // Least-squares slope through the weekly averages, in lbs per week (negative = losing).
+    val slope: Float? = if (pts.size >= 2) {
+        val xs = pts.map { it.first.toDouble() }
+        val ys = pts.map { it.second.toDouble() }
+        val mx = xs.average(); val my = ys.average()
+        val sxx = xs.sumOf { (it - mx) * (it - mx) }
+        if (sxx == 0.0) null else (xs.indices.sumOf { (xs[it] - mx) * (ys[it] - my) } / sxx).toFloat()
+    } else null
+
+    val latest = entries.maxByOrNull { it.date }!!
+    val current = latest.weightLbs
+    val toGo = current - WEIGHT_GOAL_LBS
+    val green = Color(0xFF10b981); val amber = Color(0xFFf59e0b); val red = Color(0xFFf87171)
+
+    Column(modifier = Modifier.fillMaxWidth().background(Color(0xFF111827), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(16.dp)) {
+        Text("WEEKLY AVERAGES - LAST 4 WEEKS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94a3b8), letterSpacing = 2.sp)
+        Spacer(Modifier.height(8.dp))
+        for (i in weeks.indices) {
+            val monday = (weeks[i] * 7L - 3L) * 86400000L
+            val a = avgs[i]
+            WeightTrendRow(
+                "Week of " + weightFmtUtc(monday, "MMM d") + (if (i == 0) " (latest)" else ""),
+                if (a != null) String.format(java.util.Locale.US, "%.1f lbs", a) else "no weigh-in",
+                if (a != null) Color.White else Color(0xFF64748b)
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1f2937)))
+        Spacer(Modifier.height(10.dp))
+        if (slope == null) {
+            Text("Need weigh-ins in at least 2 of the last 4 weeks to show a trend.", color = Color(0xFF94a3b8), fontSize = 13.sp)
+        } else {
+            val slopeColor = if (slope <= -WEIGHT_TARGET_PACE) green else if (slope < 0f) amber else red
+            WeightTrendRow("4-week trend", String.format(java.util.Locale.US, "%+.2f lb/week", slope), slopeColor)
+            if (toGo > 0f) {
+                WeightTrendRow("Goal " + String.format(java.util.Locale.US, "%.0f", WEIGHT_GOAL_LBS) + " lbs", String.format(java.util.Locale.US, "%.1f lbs to go", toGo), Color.White)
+                val status = if (slope <= -WEIGHT_STRETCH_PACE) "AHEAD OF PACE" else if (slope <= -WEIGHT_TARGET_PACE) "ON TRACK" else if (slope < 0f) "BELOW PACE" else "NOT LOSING"
+                WeightTrendRow("Status", status, slopeColor)
+                if (slope < -0.05f) {
+                    val weeksLeft = toGo / -slope
+                    val eta = if (weeksLeft > 520f) "10+ years" else {
+                        val latestMs = (weightDayNum(latest.date) ?: 0L) * 86400000L
+                        weightFmtUtc(latestMs + (weeksLeft * 7f * 86400000f).toLong(), "MMM yyyy")
+                    }
+                    WeightTrendRow("Projected goal date", eta, Color.White)
+                }
+            } else {
+                WeightTrendRow("Goal " + String.format(java.util.Locale.US, "%.0f", WEIGHT_GOAL_LBS) + " lbs", "REACHED", green)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("On track = losing " + String.format(java.util.Locale.US, "%.1f", WEIGHT_TARGET_PACE) + "+ lb/week. Goal pace: " + String.format(java.util.Locale.US, "%.1f", WEIGHT_STRETCH_PACE) + " lb/week. Trend uses weekly averages, so one odd weigh-in will not swing it.", color = Color(0xFF64748b), fontSize = 11.sp)
+        }
+    }
+}
+
 @Composable
 fun WeightScreen(onBack: () -> Unit) {
     BackHandler { onBack() }
@@ -4715,6 +4813,10 @@ fun WeightScreen(onBack: () -> Unit) {
                         Text(trend, color = trendColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text(entries.last().date, color = Color(0xFF94a3b8), fontSize = 11.sp)
                     }
+                    Spacer(Modifier.height(24.dp))
+                }
+                if (entries.isNotEmpty()) {
+                    WeightTrendCard(entries)
                     Spacer(Modifier.height(24.dp))
                 }
                 Text("LOG", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94a3b8), letterSpacing = 2.sp)
