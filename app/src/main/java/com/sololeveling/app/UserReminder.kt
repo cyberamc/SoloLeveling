@@ -392,7 +392,7 @@ object MorningBrief {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val soundUri = android.net.Uri.parse(
-            "android.resource://${context.packageName}/raw/wake_a_sunrise_v1"
+            "android.resource://${context.packageName}/raw/wake_bassjackers_soft_v1"
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)

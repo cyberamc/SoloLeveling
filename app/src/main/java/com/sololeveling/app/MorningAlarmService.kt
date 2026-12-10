@@ -147,7 +147,7 @@ class MorningAlarmService : Service() {
 
         // Play audio at max volume, looping
         try {
-            val afd = resources.openRawResourceFd(if (alarmType == TYPE_EVENING) R.raw.morning_alarm else R.raw.wake_a_sunrise_v1)
+            val afd = resources.openRawResourceFd(if (alarmType == TYPE_EVENING) R.raw.morning_alarm else R.raw.wake_bassjackers_soft_v1)
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
