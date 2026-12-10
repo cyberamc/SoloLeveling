@@ -2778,6 +2778,7 @@ fun HeldTheLineRow(quest: Quest, onCompleteToggle: () -> Unit) {
 @Composable
 fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", readOnly: Boolean = false, dropoff: Boolean = false, late: Boolean = false, extra: @Composable () -> Unit = {}) {
     var data by remember(weekday, haircut, dropoff, late) { mutableStateOf<TodayRoutine?>(null) }
+    /*ROUTINE_COLLAPSE*/ var routineOpen by remember(weekday, haircut, dropoff, late) { mutableStateOf(readOnly) }
 
     LaunchedEffect(weekday, haircut, dropoff, late) {
         val fetched = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchRoutineToday(weekday, haircut, dropoff, late) }
@@ -2788,12 +2789,12 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = titlePrefix + d.label.uppercase(),
+            text = titlePrefix + d.label.uppercase() + (if (routineOpen) "  \u25BE" else "  \u25B8"),
             fontSize = 12.sp, fontWeight = FontWeight.Bold,
             color = Color(0xFFB4B4FF), letterSpacing = 2.sp,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            modifier = Modifier.fillMaxWidth().pointerInput(Unit) { detectTapGestures(onTap = { routineOpen = !routineOpen }) }.padding(start = 4.dp, top = 6.dp, bottom = 12.dp)
         )
-        Column(
+        if (routineOpen) Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0xFF12122a), shape = RoundedCornerShape(12.dp))
@@ -2820,6 +2821,10 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
                 }
             }
+            }
+            Column(
+                modifier = if (d.study.isNotEmpty()) Modifier.fillMaxWidth().padding(top = if (routineOpen) 10.dp else 0.dp).background(Color(0xFF12122a), shape = RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 4.dp) else Modifier
+            ) {
             if (d.study.isNotEmpty()) {
                 val wpScope = rememberCoroutineScope()
                 val wpContext = androidx.compose.ui.platform.LocalContext.current
@@ -2843,7 +2848,6 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         }
                     }
                 }
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalAlignment = Alignment.Top
