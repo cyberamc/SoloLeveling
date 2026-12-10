@@ -2601,15 +2601,16 @@ fun TimerDialog(onDismiss: () -> Unit) {
     val prefs = context.getSharedPreferences("timer_presets", android.content.Context.MODE_PRIVATE)
     // one-time: slot 5 used to be Foot Soak, so drop its saved time and let Study start at 25:00
     if (!prefs.getBoolean("study_timer_v1", false)) prefs.edit().remove("preset_5").putBoolean("study_timer_v1", true).apply()
+    // one-time: preset list changed (dropped two, added Study Break) so saved slot times no longer line up with their index
+    if (!prefs.getBoolean("timer_presets_v2", false)) prefs.edit().clear().putBoolean("study_timer_v1", true).putBoolean("timer_presets_v2", true).apply()
     // Two presets (editable). label -> default minutes.
     // label, default minutes, notification text when it finishes
     val presets = listOf(
-        Triple("Vaping & Video Games", 30 * 60, "Time's up — done vaping & gaming"),
         Triple("Meditation", 2 * 60, "Meditation complete"),
-        Triple("Legs Up The Wall", 5 * 60, "Legs up the wall done — next: read"),
         Triple("Read A Book", 20 * 60, "Reading done — lights out soon"),
         Triple("Wall Sit", 30, "Wall sit complete"),
-        Triple("Study", 25 * 60, "Study block done - take a 5 minute break")
+        Triple("Study", 25 * 60, "Study block done - take a 5 minute break"),
+        Triple("Study Break", 5 * 60, "Break over — back to study")
     )
     var selected by remember { mutableStateOf(0) }
     var seconds by remember { mutableStateOf(secsToMmss(presets[0].second)) }
