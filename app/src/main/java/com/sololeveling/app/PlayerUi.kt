@@ -2279,11 +2279,29 @@ fun postWillpowerFlip(id: Int): Boolean {
 }
 
 // 0-100 meter of recent wins over urges. Rises when logged, decays slowly.
+/*WP_MENU*/
+@Composable
+private fun WpMenuButton(label: String, color: Color, onClick: () -> Unit) {
+    Text(
+        text = label,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(color.copy(alpha = 0.12f))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+    )
+}
+
 @Composable
 fun ConfidenceMeter(refreshKey: Int) {
     var state by remember { mutableStateOf<ConfidenceState?>(null) }
     var showWillpowerInfo by remember { mutableStateOf(false) }
     var showWpStreaks by remember { mutableStateOf(false) }
+    var showWpRewards by remember { mutableStateOf(false) }
     var wpStreaks by remember { mutableStateOf<List<WpStreakRow>?>(null) }
     val wpStreakScope = rememberCoroutineScope()
     var showWpHistory by remember { mutableStateOf(false) }
@@ -2340,12 +2358,6 @@ fun ConfidenceMeter(refreshKey: Int) {
                     .background(barColor)
             )
         }
-        Spacer(Modifier.height(3.dp))
-        if (s.recent.isEmpty()) {
-            Text(text = "No wins logged yet", fontSize = 11.sp, color = Color(0xFF8A8A8A))
-        } else {
-            Text(text = s.recent.joinToString("  |  "), fontSize = 11.sp, color = Color(0xFF9A9A9A))
-        }
     }
 
     if (showWpStreaks) {
@@ -2389,19 +2401,15 @@ fun ConfidenceMeter(refreshKey: Int) {
 
     if (showWillpowerInfo) {
         AlertDialog(
-            onDismissRequest = { showWillpowerInfo = false; showWpHistory = false; wpPendingId = null; wpMsg = null },
+            onDismissRequest = { showWillpowerInfo = false; showWpHistory = false; showWpRewards = false; wpPendingId = null; wpMsg = null },
             containerColor = Color(0xFF1A1A1A),
-            confirmButton = { TextButton(onClick = { showWillpowerInfo = false; showWpHistory = false; wpPendingId = null; wpMsg = null }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { showWillpowerInfo = false; showWpHistory = false; showWpRewards = false; wpPendingId = null; wpMsg = null }) { Text("Close") } },
             dismissButton = {
-                TextButton(onClick = {
-                    wpPendingId = null; wpMsg = null
-                    showWpHistory = !showWpHistory
-                    if (showWpHistory) wpScope.launch {
-                        wpHistory = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchWillpowerHistory() }
-                    }
-                }) { Text(if (showWpHistory) "Back" else "Change previous status") }
+                if (showWpHistory || showWpRewards) {
+                    TextButton(onClick = { wpPendingId = null; wpMsg = null; showWpHistory = false; showWpRewards = false }) { Text("Back") }
+                }
             },
-            title = { Text(if (showWpHistory) "Change previous status" else "Willpower", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(if (showWpHistory) "Change previous status" else if (showWpRewards) "Rewards & penalties" else "Willpower", color = Color.White, fontWeight = FontWeight.Bold) },
             text = {
               if (showWpHistory) {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -2451,7 +2459,7 @@ fun ConfidenceMeter(refreshKey: Int) {
                         }
                     }
                 }
-              } else {
+              } else if (showWpRewards) {
                 val adds = listOf(
                     "Each day you hold the line" to "+5",
                     "Weight loss logged (10 per lb lost)" to "+5 min",
@@ -2471,23 +2479,14 @@ fun ConfidenceMeter(refreshKey: Int) {
                     "Day ends with no Meditation" to "-3",
                     "Every day that passes" to "-3"
                 )
-                Column {
-                    Text(
-                        text = "View streaks  \u203A",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF4FD1C5),
-                        modifier = Modifier
-                            .padding(bottom = 12.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF4FD1C5).copy(alpha = 0.12f))
-                            .clickable {
-                                wpStreaks = null
-                                showWpStreaks = true
-                                wpStreakScope.launch { wpStreaks = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchWillpowerStreaks() } }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text("RECENT", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A8A8A), letterSpacing = 1.5.sp)
+                    if (s.recent.isEmpty()) {
+                        Text("No entries yet", fontSize = 13.sp, color = Color(0xFF8A8A8A), modifier = Modifier.padding(vertical = 3.dp))
+                    } else {
+                        s.recent.forEach { line -> Text(line, fontSize = 13.sp, color = Color(0xFFD0D0D0), modifier = Modifier.padding(vertical = 3.dp)) }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     Text("ADDS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4ADE80), letterSpacing = 1.5.sp)
                     adds.forEach { (what, pts) ->
                         Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -2506,7 +2505,21 @@ fun ConfidenceMeter(refreshKey: Int) {
                     Spacer(Modifier.height(12.dp))
                     Text("Capped at 100, never below 0. Missed Study / Steps / Diet / Water / Meditation and a reset streak are checked at midnight.", fontSize = 11.sp, color = Color(0xFF8A8A8A))
                 }
-              }
+              } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        WpMenuButton("View streaks  \u203A", Color(0xFF4FD1C5)) {
+                            wpStreaks = null
+                            showWpStreaks = true
+                            wpStreakScope.launch { wpStreaks = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchWillpowerStreaks() } }
+                        }
+                        WpMenuButton("Change previous status  \u203A", Color(0xFFB4B4FF)) {
+                            wpPendingId = null; wpMsg = null
+                            showWpHistory = true
+                            wpScope.launch { wpHistory = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchWillpowerHistory() } }
+                        }
+                        WpMenuButton("Rewards & penalties  \u203A", Color(0xFFFFD700)) { showWpRewards = true }
+                    }
+                }
             }
         )
     }
