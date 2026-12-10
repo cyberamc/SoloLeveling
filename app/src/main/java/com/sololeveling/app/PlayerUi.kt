@@ -2849,6 +2849,47 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         }
                     }
                 }
+                /*WP_ORDER*/
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text(
+                        text = "MEDITATE",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        color = Color(0xFF6b7bd6),
+                        modifier = Modifier.width(76.dp)
+                    )
+                    Text(
+                        text = if (wpDone.contains("meditatefail")) "Meditation ~ 1 Minute [FAILED]" else "Meditation ~ 1 Minute",
+                        fontSize = 14.sp,
+                        color = if (wpDone.contains("meditatefail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
+                        modifier = Modifier.pointerInput(Unit) {
+                            detectTapGestures(onLongPress = { wpMark("meditatefail") })
+                        }
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text(
+                        text = "PHYSICAL",
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        color = Color(0xFF6b7bd6),
+                        modifier = Modifier.width(76.dp)
+                    )
+                    Text(
+                        text = (if (wpDone.contains("steps")) "\u2713 " else "") + "10,000 Steps",
+                        fontSize = 14.sp,
+                        color = if (wpDone.contains("steps")) Color(0xFF4ade80) else Color(0xFFe0e0f0),
+                        modifier = Modifier.pointerInput(Unit) {
+                            detectTapGestures(onLongPress = { wpMark("steps") })
+                        }
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalAlignment = Alignment.Top
@@ -2878,26 +2919,6 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                     verticalAlignment = Alignment.Top
                 ) {
                     Text(
-                        text = "PHYSICAL",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        color = Color(0xFF6b7bd6),
-                        modifier = Modifier.width(76.dp)
-                    )
-                    Text(
-                        text = (if (wpDone.contains("steps")) "\u2713 " else "") + "10,000 Steps",
-                        fontSize = 14.sp,
-                        color = if (wpDone.contains("steps")) Color(0xFF4ade80) else Color(0xFFe0e0f0),
-                        modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { wpMark("steps") })
-                        }
-                    )
-                }
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Text(
                         text = "HYDRATE",
                         fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         color = Color(0xFF6b7bd6),
@@ -2909,26 +2930,6 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         color = if (wpDone.contains("waterfail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
                         modifier = Modifier.pointerInput(Unit) {
                             detectTapGestures(onLongPress = { wpMark("waterfail") })
-                        }
-                    )
-                }
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF1c1c38)))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Text(
-                        text = "MEDITATE",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        color = Color(0xFF6b7bd6),
-                        modifier = Modifier.width(76.dp)
-                    )
-                    Text(
-                        text = if (wpDone.contains("meditatefail")) "Meditation ~ 1 Minute [FAILED]" else "Meditation ~ 1 Minute",
-                        fontSize = 14.sp,
-                        color = if (wpDone.contains("meditatefail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
-                        modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = { wpMark("meditatefail") })
                         }
                     )
                 }
