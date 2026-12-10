@@ -2777,6 +2777,7 @@ fun HeldTheLineRow(quest: Quest, onCompleteToggle: () -> Unit) {
 
 @Composable
 fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", readOnly: Boolean = false, dropoff: Boolean = false, late: Boolean = false, extra: @Composable () -> Unit = {}) {
+    /*FOOT_DEFAULT_APP*/
     /*WP_DEFAULT_APP*/
     var data by remember(weekday, haircut, dropoff, late) { mutableStateOf<TodayRoutine?>(null) }
     /*ROUTINE_COLLAPSE*/ var routineOpen by remember(weekday, haircut, dropoff, late) { mutableStateOf(readOnly) }
@@ -2845,6 +2846,7 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         if (ok) {
                             wpDone = if (undo) wpDone - type else wpDone + type
                             willpowerTick++
+                            if (type == "footfail") soakCount = kotlinx.coroutines.withContext(Dispatchers.IO) { fetchFootSoakCount() }
                             android.widget.Toast.makeText(wpContext, (if (undo) "Unmarked" else if (type.endsWith("fail")) "Marked as failed" else "Marked successful \u2713"), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -2967,20 +2969,11 @@ fun TodayRoutineCard(weekday: Int, haircut: Boolean, titlePrefix: String = "", r
                         modifier = Modifier.width(76.dp)
                     )
                     Text(
-                        text = "Foot Cream & Powder  $soakCount/28",
+                        text = if (wpDone.contains("footfail")) "Foot Cream & Powder  $soakCount/28 [FAILED]" else "Foot Cream & Powder  $soakCount/28",
                         fontSize = 14.sp,
-                        color = Color(0xFFe0e0f0),
+                        color = if (wpDone.contains("footfail")) Color(0xFFFF6B6B) else Color(0xFFe0e0f0),
                         modifier = Modifier.pointerInput(Unit) {
-                            detectTapGestures(onLongPress = {
-                                if (!readOnly) wpScope.launch {
-                                    val n = kotlinx.coroutines.withContext(Dispatchers.IO) { postFootSoak() }
-                                    if (n >= 0) {
-                                        val msg = if (n > soakCount) "Foot care logged \u2713" else if (n < soakCount) "Foot care undone" else "Plan complete"
-                                        soakCount = n
-                                        android.widget.Toast.makeText(wpContext, msg, android.widget.Toast.LENGTH_SHORT).show()
-                                    }
-                                }
-                            })
+                            detectTapGestures(onLongPress = { wpMark("footfail") })
                         }
                     )
                 }
