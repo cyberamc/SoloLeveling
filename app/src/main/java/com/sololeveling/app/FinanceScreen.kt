@@ -1131,6 +1131,62 @@ fun DeliveryDayNote() {
     }
 }
 
+/*DELIVERY_BANNERS*/
+/** Every banner shown on the Finance home on delivery days (Fri/Sat). Used by both places. */
+@Composable
+fun DeliveryBanners() {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0x26F59E0B), shape = RoundedCornerShape(8.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("\u26A0", fontSize = 16.sp, modifier = Modifier.padding(end = 10.dp))
+            Text("Always Look At Address!", color = Color(0xFFF59E0B), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0x26F87171), shape = RoundedCornerShape(8.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Text("\u26A0", fontSize = 16.sp, modifier = Modifier.padding(end = 10.dp))
+            Column {
+                Text("Route 121 / Galveston:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Text("Avoid:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                listOf("Market", "N Holiday Dr", "Seawall", "FM 3000 Rd", "20th Street", "East Beach", "Strand Street").forEach { street ->
+                    Text("\u2022 " + street, color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Approved Apartment:", color = Color(0xFF4ADE80), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                Text("\u2022 500 Ferry Road", color = Color(0xFF4ADE80), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+fun DeliveryBannersScreen(onBack: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A1A)).padding(16.dp).verticalScroll(rememberScrollState())) {
+        Button(
+            onClick = onBack,
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF12122A)),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text("\u2190 Back", color = Color.White, fontSize = 14.sp)
+        }
+        Text("DELIVERY DAY BANNERS", color = Color(0xFF7B8CDE), fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 20.dp, bottom = 24.dp))
+        DeliveryBanners()
+    }
+}
+
 @Composable
 fun FinanceScreen(baseUrl: String) {
     var currentView by remember { mutableStateOf<String?>(null) }
@@ -1144,6 +1200,7 @@ fun FinanceScreen(baseUrl: String) {
         "loans" -> LoansScreen(baseUrl = baseUrl, onBack = { currentView = null })
         "speedxchecks" -> SpeedxChecksScreen(baseUrl = baseUrl, onBack = { currentView = null })
         "deliveryhistory" -> DeliveryHistoryScreen(baseUrl = baseUrl, onBack = { currentView = null })
+        "deliverybanners" -> DeliveryBannersScreen(onBack = { currentView = null })
         else -> {
             Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A1A)).padding(16.dp).verticalScroll(rememberScrollState())) {
                 Text("FINANCE", color = Color(0xFF7B8CDE), fontSize = 20.sp,
@@ -1153,37 +1210,7 @@ fun FinanceScreen(baseUrl: String) {
                 // Delivery-day reminder. Fri (6) / Sat (7) in Calendar's 1-based days.
                 val todayDow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
                 if (todayDow == Calendar.FRIDAY || todayDow == Calendar.SATURDAY) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0x26F59E0B), shape = RoundedCornerShape(8.dp))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("\u26A0", fontSize = 16.sp, modifier = Modifier.padding(end = 10.dp))
-                        Text("Always Look At Address!", color = Color(0xFFF59E0B), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0x26F87171), shape = RoundedCornerShape(8.dp))
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text("\u26A0", fontSize = 16.sp, modifier = Modifier.padding(end = 10.dp))
-                        Column {
-                            Text("Route 121 / Galveston:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Avoid:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                            listOf("Market", "N Holiday Dr", "Seawall", "FM 3000 Rd", "20th Street", "East Beach", "Strand Street").forEach { street ->
-                                Text("\u2022 " + street, color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Approved Apartment:", color = Color(0xFF4ADE80), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                            Text("\u2022 500 Ferry Road", color = Color(0xFF4ADE80), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    DeliveryBanners()
                     Spacer(Modifier.height(10.dp))
                     DeliveryDayNote()
                     Spacer(Modifier.height(12.dp))
@@ -1247,6 +1274,18 @@ fun FinanceScreen(baseUrl: String) {
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text("📊  Delivery History", color = Color.White, fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold)
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Button(
+                    onClick = { currentView = "deliverybanners" },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF12122A)),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text("\u26A0  Delivery Day Banners", color = Color.White, fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold)
                 }
             }
