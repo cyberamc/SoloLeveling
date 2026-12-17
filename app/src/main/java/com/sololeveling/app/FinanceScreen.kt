@@ -1167,6 +1167,22 @@ fun DeliveryBanners() {
                 Text("\u2022 500 Ferry Road", color = Color(0xFF4ADE80), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
             }
         }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0x26F87171), shape = RoundedCornerShape(8.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Text("\u26A0", fontSize = 16.sp, modifier = Modifier.padding(end = 10.dp))
+            Column {
+                Text("Avoid on Route 116:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                listOf("18833 Town Ridge Lane", "19101 Town Ridge Lane", "2802 W Bay Area Blvd", "2701 W Bay Area Blvd", "535 W NASA Pkwy").forEach { addr ->
+                    Text("\u2022 " + addr, color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }
 
