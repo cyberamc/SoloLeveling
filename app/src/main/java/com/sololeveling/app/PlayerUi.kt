@@ -5225,27 +5225,25 @@ val LUNCH_MEALS = listOf(
 
 val DINNER_MEALS = listOf(
     Meal(
-        name = "Pork Blade Steak & Rice",
+        name = "Pork Blade Steak & Potato",
         mealType = "Dinner",
-        macros = Macros(calories = 585, protein = 42, fat = 27, netCarbs = "33"),
+        macros = Macros(calories = 620, protein = 43, fat = 29, netCarbs = "32"),
         ingredients = listOf(
             "1 bone-in pork shoulder blade steak (~10 oz raw)",
-            "3/4 cup jasmine rice (uncooked)",
-            "1 tsp Knorr Granulated Beef Bouillon (for rice)",
-            "Water for rice (per the cooker's fill line for 3/4 cup rice)",
+            "200g Sam's Club yellow potatoes (raw weight), cut into 3/4-inch cubes: 149 cal · 4g P · 0g F · 32g net C",
+            "1/2 tsp oil (for potato): ~20 cal · ~2g F",
             "Tony Chachere's Original Creole Seasoning",
-            "Touch of oil, black pepper"
+            "Touch of oil, black pepper (for pork)"
         ),
         steps = listOf(
-            MealStep("Season", "Preheat oven to 300F. Pat the steak dry, season both sides with Tony Chachere's and black pepper."),
-            MealStep("Oven", "Place on a rack over a baking sheet. Cook until ~135-140F internal (about 20-30 min). Use a meat thermometer -- this is the key to reverse sear."),
-            MealStep("Rest", "Pull it out and let it rest a few minutes while you heat the pan."),
-            MealStep("Sear", "Get a cast iron skillet screaming hot over high heat with a touch of oil. Sear ~1 min per side to build a deep crust. Don't overcook -- the interior is already done."),
-            MealStep("Serve", "Rest a couple minutes. Serve whole, bone-in -- cut and eat at the plate."),
-            MealStep("Rice -- Setup", "Add 3/4 cup rice and water to the fill line. Stir in 1 tsp bouillon until dissolved."),
-            MealStep("Rice -- Cook", "Close the lid, select White Rice, and start."),
-            MealStep("Rice -- Fluff", "When it switches to Keep Warm, let it rest 5 min, then fluff with the spatula (lift and turn, don't stir)."),
-            MealStep("Plate", "Plate the steak alongside the bouillon rice. Tony Chachere's is salt-based -- no separate salt needed. Sodium runs high, keep water up. Steak macros vary +/-10% on marbling.")
+            MealStep("Preheat", "Preheat oven to 350°F."),
+            MealStep("Season", "Pat the steak dry and season with Tony's and pepper."),
+            MealStep("Oven", "Put the steak on a rack over a baking sheet. Bake 40 min, until ~135-140°F internal (check with a thermometer)."),
+            MealStep("Rest", "Rest the steak."),
+            MealStep("Sear", "Sear ~1 min per side in a screaming-hot cast iron pan with a touch of oil."),
+            MealStep("Serve", "Rest again, then serve whole."),
+            MealStep("Potato -- Season", "When the pork has 8-10 min left in the oven, toss the cubes with 1/2 tsp oil, salt, pepper and a little Tony's."),
+            MealStep("Potato -- Air fry", "Air fry at 400°F for 15-18 min in a single layer, shaking halfway, until golden and fork-tender.")
         )
     )
 )
@@ -5473,10 +5471,10 @@ fun DietListScreen(deliveryDiet: Boolean, onToggleDiet: () -> Unit, backupDinner
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,385" else if (deliveryDiet) "2,355" else if (backupDinner) "2,065" else "2,035", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "151g" else if (deliveryDiet) "151g" else if (backupDinner) "156g" else "156g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "119g" else if (deliveryDiet) "122g" else if (backupDinner) "107g" else "110g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
-                    MacroBox("Net Carbs", macroPlus(if (deliveryDiet && backupDinner) "171g" else if (deliveryDiet) "150g" else if (backupDinner) "105.5g" else "84.5g", if (deliveryDiet && lateSnack) 41.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Calories", macroPlus(if (deliveryDiet && backupDinner) "2,385" else if (deliveryDiet) "2,390" else if (backupDinner) "2,065" else "2,070", if (deliveryDiet && lateSnack) 820.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Protein", macroPlus(if (deliveryDiet && backupDinner) "151g" else if (deliveryDiet) "152g" else if (backupDinner) "156g" else "157g", if (deliveryDiet && lateSnack) 48.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Fat", macroPlus(if (deliveryDiet && backupDinner) "119g" else if (deliveryDiet) "124g" else if (backupDinner) "107g" else "112g", if (deliveryDiet && lateSnack) 51.0 else 0.0), Modifier.weight(1f))
+                    MacroBox("Net Carbs", macroPlus(if (deliveryDiet && backupDinner) "171g" else if (deliveryDiet) "149g" else if (backupDinner) "105.5g" else "83.5g", if (deliveryDiet && lateSnack) 41.0 else 0.0), Modifier.weight(1f))
                 }
             }
         }
