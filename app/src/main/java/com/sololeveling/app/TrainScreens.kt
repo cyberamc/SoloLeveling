@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -274,7 +275,7 @@ private fun trParseSession(m: Map<*, *>): TrSessionUi {
                             (sm["id"] as? Number)?.toLong() ?: 0L,
                             (sm["type"] as? String) ?: "normal",
                             trFmtW((sm["weight_lbs"] as? Number)?.toDouble()),
-                            (sm["reps"] as? Number)?.toInt()?.toString() ?: "",
+                            (sm["reps"] as? Number)?.toInt()?.toString() ?: (sm["duration_seconds"] as? Number)?.toInt()?.toString() ?: "",
                             (sm["done"] as? Boolean) ?: false
                         ).also { ts -> if (sm["is_pr"] == true) { ts.isPr = true; ts.prText = trPrText(sm["pr"] as? Map<*, *>) } }
                     )
@@ -803,7 +804,8 @@ fun TrExerciseCard(ex: TrExUi, sessionId: String, onOpenDetail: (String) -> Unit
     /*TR_SESSION2*/
     /*TR_PR2*/
     val prCtx = LocalContext.current
-    val hideW = ex.exType == "reps_only"
+    val timed = ex.exType == "duration"
+    val hideW = ex.exType == "reps_only" || timed
     var editNote by remember { mutableStateOf(false) }
     var noteDraft by remember { mutableStateOf("") }
     var noteBusy by remember { mutableStateOf(false) }
@@ -884,13 +886,14 @@ fun TrExerciseCard(ex: TrExUi, sessionId: String, onOpenDetail: (String) -> Unit
             Text("SET", color = TR_MUTED, fontSize = 10.sp, modifier = Modifier.width(40.dp), textAlign = TextAlign.Center)
             Text("PREVIOUS", color = TR_MUTED, fontSize = 10.sp, modifier = Modifier.weight(1.3f), textAlign = TextAlign.Center)
             if (hideW) Spacer(Modifier.weight(1f)) else Text("LBS", color = TR_MUTED, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-            Text("REPS", color = TR_MUTED, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Text(if (timed) "TIME" else "REPS", color = TR_MUTED, fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Spacer(Modifier.width(44.dp))
         }
         ex.sets.forEachIndexed { i, s ->
             TrSetRow(
                 set = s,
                 hideWeight = hideW,
+                timed = timed,
                 label = if (i < labels.size) labels[i] else "",
                 prev = if (i < ex.previous.size) ex.previous[i] else "—",
                 onToggle = { newDone ->
@@ -898,8 +901,8 @@ fun TrExerciseCard(ex: TrExUi, sessionId: String, onOpenDetail: (String) -> Unit
                     scope.launch {
                         try {
                             val body = HashMap<String, Any?>()
-                            body["weight_lbs"] = s.weight.toDoubleOrNull()
-                            body["reps"] = s.reps.toIntOrNull()
+                            if (timed) body["duration_seconds"] = s.reps.toIntOrNull() else body["weight_lbs"] = s.weight.toDoubleOrNull()
+                            if (!timed) body["reps"] = s.reps.toIntOrNull()
                             body["type"] = s.type
                             body["done"] = newDone
                             val t = withContext(Dispatchers.IO) { trainCall("PATCH", "/api/train/set/" + s.id, body) }
@@ -936,7 +939,7 @@ fun TrExerciseCard(ex: TrExUi, sessionId: String, onOpenDetail: (String) -> Unit
                         val t = withContext(Dispatchers.IO) { trainCall("POST", "/api/train/session-exercise/" + ex.id + "/set", emptyMap()) }
                         val newId = (trJson(t)["set_id"] as? Number)?.toLong() ?: 0L
                         val last = if (ex.sets.isNotEmpty()) ex.sets[ex.sets.size - 1] else null
-                        ex.sets.add(TrSetUi(newId, "normal", last?.weight ?: "", last?.reps ?: "", false))
+                        ex.sets.add(TrSetUi(newId, "normal", last?.weight ?: "", if (timed) "" else (last?.reps ?: ""), false))
                     } catch (e: Exception) {
                     }
                 }
@@ -976,7 +979,7 @@ private fun trPrAlert(ctx: android.content.Context) {
 }
 
 @Composable
-fun TrSetRow(set: TrSetUi, label: String, prev: String, onToggle: (Boolean) -> Unit, onDelete: () -> Unit, hideWeight: Boolean = false) {
+fun TrSetRow(set: TrSetUi, label: String, prev: String, onToggle: (Boolean) -> Unit, onDelete: () -> Unit, hideWeight: Boolean = false, timed: Boolean = false) {
     var menu by remember { mutableStateOf(false) }
     var first by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
@@ -988,8 +991,8 @@ fun TrSetRow(set: TrSetUi, label: String, prev: String, onToggle: (Boolean) -> U
         delay(900)
         try {
             val body = HashMap<String, Any?>()
-            body["weight_lbs"] = set.weight.toDoubleOrNull()
-            body["reps"] = set.reps.toIntOrNull()
+            if (timed) body["duration_seconds"] = set.reps.toIntOrNull() else body["weight_lbs"] = set.weight.toDoubleOrNull()
+            if (!timed) body["reps"] = set.reps.toIntOrNull()
             body["type"] = set.type
             val saved = withContext(Dispatchers.IO) { trainCall("PATCH", "/api/train/set/" + set.id, body) }
             if (set.done) {
@@ -1021,13 +1024,67 @@ fun TrSetRow(set: TrSetUi, label: String, prev: String, onToggle: (Boolean) -> U
         }
         Text(prev, color = TR_MUTED, fontSize = 12.sp, modifier = Modifier.weight(1.3f), textAlign = TextAlign.Center)
         if (hideWeight) Spacer(Modifier.weight(1f)) else TrNumField(set.weight, { set.weight = it }, true, set.done, Modifier.weight(1f).padding(horizontal = 4.dp))
-        TrNumField(set.reps, { set.reps = it }, false, set.done, Modifier.weight(1f).padding(horizontal = 4.dp))
+        if (timed) TrTimerCell(set, Modifier.weight(1f).padding(horizontal = 4.dp)) else TrNumField(set.reps, { set.reps = it }, false, set.done, Modifier.weight(1f).padding(horizontal = 4.dp))
         Box(
             modifier = Modifier.width(44.dp).height(36.dp).padding(horizontal = 6.dp)
                 .background(if (set.done) TR_GREEN else Color(0xFF2a2a3a), RoundedCornerShape(6.dp))
                 .clickable { onToggle(!set.done) },
             contentAlignment = Alignment.Center
         ) { Text("✓", color = if (set.done) Color.White else Color(0xFF555566), fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+/*TR_TIMER_V1*/
+// Timed holds: tap Start, hold, tap Stop. The seconds go into the set (kept in set.reps, saved as duration_seconds).
+/*PIKE_MANUAL_V1*/
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun TrTimerCell(set: TrSetUi, modifier: Modifier) {
+    var showEdit by remember { mutableStateOf(false) }
+    var editText by remember { mutableStateOf("") }
+    var startMs by remember { mutableStateOf(0L) }
+    var elapsed by remember { mutableStateOf(0) }
+    val running = startMs > 0L
+    LaunchedEffect(startMs) {
+        if (startMs > 0L) {
+            while (true) {
+                elapsed = ((System.currentTimeMillis() - startMs) / 1000L).toInt()
+                delay(200)
+            }
+        }
+    }
+    val saved = set.reps.toIntOrNull()
+    val bg = if (running) Color(0xFF7c2d12) else if (set.done) Color(0xFF14532d) else Color(0xFF1f2937)
+    val label = if (running) "\u25A0 " + trFmtClock(elapsed.toLong()) else if (saved != null) trFmtClock(saved.toLong()) else "\u25B6 Start"
+    if (showEdit) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showEdit = false }) {
+            Column(modifier = Modifier.background(Color(0xFF10101f), RoundedCornerShape(12.dp)).padding(20.dp)) {
+                Text("Enter time (seconds)", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                TrNumField(editText, { editText = it }, false, false, Modifier.padding(top = 12.dp, bottom = 16.dp).fillMaxWidth())
+                Row {
+                    Text("Cancel", color = Color(0xFF9aa3b8), fontSize = 15.sp, modifier = Modifier.clickable { showEdit = false }.padding(end = 28.dp, top = 4.dp, bottom = 4.dp))
+                    Text("Save", color = TR_GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                        val v = editText.toIntOrNull()
+                        if (v != null && v in 1..3600) { set.reps = v.toString(); showEdit = false }
+                    }.padding(top = 4.dp, bottom = 4.dp))
+                }
+            }
+        }
+    }
+    Box(
+        modifier = modifier.background(bg, RoundedCornerShape(6.dp)).combinedClickable(onLongClick = { if (!running) { editText = saved?.toString() ?: ""; showEdit = true } }) {
+            if (running) {
+                val secs = ((System.currentTimeMillis() - startMs) / 1000L).toInt()
+                startMs = 0L
+                set.reps = secs.toString()
+            } else {
+                startMs = System.currentTimeMillis()
+                elapsed = 0
+            }
+        }.padding(vertical = 8.dp, horizontal = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
