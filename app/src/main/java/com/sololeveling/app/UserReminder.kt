@@ -563,7 +563,6 @@ class MorningBriefReceiver : BroadcastReceiver() {
         if (intent.action != MorningBrief.ACTION_FIRE) return
         // Start the alarm service (plays audio, shows full-screen)
         MorningAlarmService.start(context)
-        MorningBriefLater.schedule(context, 10)
         // Reschedule for tomorrow since we use setExact (not setRepeating)
         val prefs = context.getSharedPreferences("morning_brief", Context.MODE_PRIVATE)
         val hour = prefs.getInt("alarm_hour", 5)

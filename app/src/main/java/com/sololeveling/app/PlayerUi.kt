@@ -3784,7 +3784,6 @@ fun MorningBriefOverlay(onDismiss: () -> Unit) {
     var streaks by remember { mutableStateOf<List<WpStreakRow>?>(null) }
     var footDays by remember { mutableIntStateOf(-1) }
     var routineLabel by remember { mutableStateOf("") }
-    var routineRows by remember { mutableStateOf<List<BriefRoutineRow>?>(null) }
 
     LaunchedEffect(Unit) {
         kotlinx.coroutines.withContext(Dispatchers.IO) {
@@ -3792,7 +3791,6 @@ fun MorningBriefOverlay(onDismiss: () -> Unit) {
             footDays = try { fetchFootSoakCount() } catch (e: Exception) { -1 }
             val r = fetchBriefRoutine()
             routineLabel = r.first
-            routineRows = r.second
         }
     }
 
@@ -3837,26 +3835,7 @@ fun MorningBriefOverlay(onDismiss: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(22.dp))
-            BriefSectionLabel("TODAY")
-            Column(
-                modifier = Modifier.fillMaxWidth().background(Color(0xFF111827), shape = cardShape).padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                val r = routineRows
-                if (r == null) {
-                    Text("Loading\u2026", color = Color(0xFF94a3b8), fontSize = 14.sp, modifier = Modifier.padding(vertical = 8.dp))
-                } else if (r.isEmpty()) {
-                    Text("Nothing scheduled in this window.", color = Color(0xFF94a3b8), fontSize = 14.sp, modifier = Modifier.padding(vertical = 8.dp))
-                } else {
-                    r.forEach { row ->
-                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                            Text(row.time, color = Color(0xFF7b8cde), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(76.dp))
-                            Text(row.text, color = Color(0xFFcfcfe0), fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-
+/*BRIEF_OVERVIEW_REMOVED*/
             Spacer(Modifier.height(32.dp))
             // BRIEF_MESSAGES
             Column(
