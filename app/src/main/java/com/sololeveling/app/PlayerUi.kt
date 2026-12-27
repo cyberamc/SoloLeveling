@@ -4222,6 +4222,19 @@ fun daysUntilBirthday(birthday: String): Int {
     } catch (e: Exception) { 999 }
 }
 
+fun birthdayAge(b: Birthday): Int? {
+    val y = b.birthYear ?: return null
+    return try {
+        val parts = b.birthday.split("-")
+        val m = parts[0].toInt(); val d = parts[1].toInt()
+        val cal = java.util.Calendar.getInstance()
+        var age = cal.get(java.util.Calendar.YEAR) - y
+        val cm = cal.get(java.util.Calendar.MONTH) + 1; val cd = cal.get(java.util.Calendar.DAY_OF_MONTH)
+        if (cm < m || (cm == m && cd < d)) age--
+        if (age < 0) null else age
+    } catch (e: Exception) { null }
+}
+
 fun birthdayMonthDay(birthday: String): String {
     return try {
         val parts = birthday.split("-")
@@ -4240,6 +4253,7 @@ fun BirthdayScreen(onBack: () -> Unit) {
     var nameInput by remember { mutableStateOf("") }
     var monthInput by remember { mutableStateOf("") }
     var dayInput by remember { mutableStateOf("") }
+    var searchInput by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -4305,17 +4319,24 @@ fun BirthdayScreen(onBack: () -> Unit) {
                 Text("+ Add", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
+        OutlinedTextField(value = searchInput, onValueChange = { searchInput = it }, placeholder = { Text("Search birthdays", color = Color(0xFF64748b)) }, singleLine = true,
+            trailingIcon = { if (searchInput.isNotEmpty()) Text("\u2715", color = Color(0xFF94a3b8), fontSize = 16.sp, modifier = Modifier.clickable { searchInput = "" }.padding(12.dp)) },
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = Color(0xFFf472b6), unfocusedBorderColor = Color(0xFF2a2a3a), cursorColor = Color(0xFFf472b6)),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(color = Color(0xFFf472b6)) }
         } else {
             Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                 Text("UPCOMING", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF94a3b8), letterSpacing = 2.sp)
                 Spacer(Modifier.height(10.dp))
+                val shown = if (searchInput.isBlank()) birthdays else birthdays.filter { it.name.contains(searchInput.trim(), ignoreCase = true) }
                 if (birthdays.isEmpty()) {
                     Text("No birthdays yet. Tap + Add to get started.", color = Color(0xFF94a3b8), fontSize = 14.sp)
+                } else if (shown.isEmpty()) {
+                    Text("No matches.", color = Color(0xFF94a3b8), fontSize = 14.sp)
                 } else {
                     val monthNames = listOf("January","February","March","April","May","June","July","August","September","October","November","December")
-                    val grouped = birthdays.groupBy { it.birthday.split("-")[0].toIntOrNull() ?: 0 }
+                    val grouped = shown.groupBy { it.birthday.split("-")[0].toIntOrNull() ?: 0 }
                     val currentMonth = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1
                     val sortedMonths = ((currentMonth..12) + (1 until currentMonth)).filter { grouped.containsKey(it) }
                     sortedMonths.forEach { monthNum ->
@@ -4330,7 +4351,7 @@ fun BirthdayScreen(onBack: () -> Unit) {
                             Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).background(Color(0xFF111827), shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(b.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(birthdayMonthDay(b.birthday), color = Color(0xFF94a3b8), fontSize = 13.sp)
+                                    Text(birthdayMonthDay(b.birthday) + (birthdayAge(b)?.let { " \u00b7 Age $it" } ?: ""), color = Color(0xFF94a3b8), fontSize = 13.sp)
                                 }
                                 Text(daysLabel, color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
