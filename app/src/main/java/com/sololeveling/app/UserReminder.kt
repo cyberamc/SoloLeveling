@@ -273,6 +273,20 @@ object UserReminder {
     }
 }
 
+/** Reminder killswitch: while "off for today" is set, regular reminders and the bedtime alarm stay quiet until midnight. */
+object RemindersOff {
+    private const val PREFS = "reminders_killswitch"
+    private const val KEY = "off_date"
+    private fun today(): String = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+    fun isOffToday(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) == today()
+    fun setOffToday(context: Context, off: Boolean) {
+        val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        if (off) e.putString(KEY, today()) else e.remove(KEY)
+        e.apply()
+    }
+}
+
 /** Periodic background poll: fetch pending reminders and arm any that are due soon. */
 class ReminderPollWorker(
     appContext: Context,
@@ -303,7 +317,7 @@ class UserReminderReceiver : BroadcastReceiver() {
         if (id < 0) return
 
         // Show immediately, then retire the reminder server-side off the main thread.
-        UserReminder.showNotification(context, id, title)
+        if (!RemindersOff.isOffToday(context)) UserReminder.showNotification(context, id, title)
         val pending = goAsync()
         Thread {
             try {
@@ -493,7 +507,7 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != BedtimeAlarm.ACTION_FIRE) return
         // Start the alarm service with evening brief type
-        MorningAlarmService.start(context, MorningAlarmService.TYPE_EVENING)
+        if (!RemindersOff.isOffToday(context)) MorningAlarmService.start(context, MorningAlarmService.TYPE_EVENING)
         // Reschedule for tomorrow
         val prefs = context.getSharedPreferences("bedtime_alarm", Context.MODE_PRIVATE)
         val hour = prefs.getInt("alarm_hour", 21)

@@ -351,6 +351,8 @@ fun TasksScreen() {
     var showTimerDialog by remember { mutableStateOf(false) }
     var showRave by remember { mutableStateOf(false) }
     var showAlarmDialog by remember { mutableStateOf(false) }
+    val killCtx = androidx.compose.ui.platform.LocalContext.current
+    var remindersOff by remember { mutableStateOf(RemindersOff.isOffToday(killCtx)) }
 
     if (showRoutine) {
         RoutineScreen(onBack = { showRoutine = false })
@@ -639,6 +641,17 @@ fun TasksScreen() {
                         fontSize = 18.sp,
                         modifier = Modifier
                             .clickable { showAlarmDialog = true }
+                            .padding(horizontal = 2.dp)
+                    )
+                    Text(
+                        text = if (remindersOff) "\uD83D\uDD15" else "\uD83C\uDF9A\uFE0F",
+                        fontSize = 18.sp,
+                        modifier = Modifier
+                            .clickable {
+                                remindersOff = !remindersOff
+                                RemindersOff.setOffToday(killCtx, remindersOff)
+                                android.widget.Toast.makeText(killCtx, if (remindersOff) "Reminders off until midnight" else "Reminders back on", android.widget.Toast.LENGTH_SHORT).show()
+                            }
                             .padding(horizontal = 2.dp)
                     )
                 }
