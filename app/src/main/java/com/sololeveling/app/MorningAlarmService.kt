@@ -24,6 +24,7 @@ class MorningAlarmService : Service() {
         const val ACTION_START = "com.sololeveling.app.ALARM_START"
         const val ACTION_DISMISS = "com.sololeveling.app.ALARM_DISMISS"
         const val ACTION_REPOST = "com.sololeveling.app.ALARM_REPOST"
+        const val ACTION_DISMISS_MORNING = "com.sololeveling.app.ALARM_DISMISS_MORNING"
         private const val NOTIF_ID = 9002
         private const val CHANNEL_ID = "morning_alarm_service"
 
@@ -62,6 +63,7 @@ class MorningAlarmService : Service() {
         when (intent?.action) {
             ACTION_START -> startAlarm(intent?.getStringExtra(EXTRA_TYPE) ?: TYPE_MORNING)
             ACTION_DISMISS -> stopAlarm()
+            ACTION_DISMISS_MORNING -> { markDismissedToday(this); stopAlarm() }
             ACTION_REPOST -> repostNotification()
         }
         return START_NOT_STICKY
@@ -96,7 +98,11 @@ class MorningAlarmService : Service() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("navigate_to", if (alarmType == TYPE_MORNING) "morning_dismiss" else alarmType)
         }
-        val dismissPi = PendingIntent.getActivity(
+        // Morning alarm: Dismiss stops the sound and marks today dismissed right here, without opening the app.
+        val dismissPi = if (alarmType == TYPE_MORNING) PendingIntent.getService(
+            this, 5, Intent(this, MorningAlarmService::class.java).apply { action = ACTION_DISMISS_MORNING },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        ) else PendingIntent.getActivity(
             this, 0, dismissIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -112,7 +118,7 @@ class MorningAlarmService : Service() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("navigate_to", if (alarmType == TYPE_MORNING) "morning_dismiss" else alarmType)
         }
-        val openPi = PendingIntent.getActivity(
+        val openPi = if (alarmType == TYPE_MORNING) dismissPi else PendingIntent.getActivity(
             this, 1, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
