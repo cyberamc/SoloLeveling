@@ -1159,7 +1159,7 @@ fun DeliveryBanners() {
                 Text("Route 121 / Galveston:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 Text("Avoid:", color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
-                listOf("Market", "N Holiday Dr", "Seawall", "FM 3000 Rd", "20th Street", "East Beach", "Strand Street", "Rosenberg", "25th st", "avenue h", "23rd", "S CHRISTOPHER COLUMBUS BLVD", "church street", "South Shore Drive, Galveston, TX 77551", "Stewart Rd, Galveston, TX 77551").forEach { street ->
+                listOf("Market", "N Holiday Dr", "Seawall", "FM 3000 Rd", "20th Street", "East Beach", "Strand Street", "Rosenberg", "25th St", "Avenue H", "23rd", "S Christopher Columbus Blvd", "Church Street", "South Shore Drive", "Stewart Rd").forEach { street ->
                     Text("\u2022 " + street, color = Color(0xFFF87171), fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(8.dp))
