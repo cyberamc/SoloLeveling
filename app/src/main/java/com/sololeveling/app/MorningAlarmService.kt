@@ -144,7 +144,7 @@ class MorningAlarmService : Service() {
             .setDeleteIntent(repostPi)
             .setAutoCancel(false)
             .setContentIntent(openPi)
-            .setFullScreenIntent(fullScreenPi, true)
+            .also { if (alarmType != TYPE_MORNING) it.setFullScreenIntent(fullScreenPi, true) }
             .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPi)
             .also { if (alarmType == TYPE_EVENING) it.addAction(android.R.drawable.ic_lock_silent_mode, "Silence", silencePi) }
             .also { notifBuilder = it }
