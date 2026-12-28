@@ -30,8 +30,7 @@ class MainActivity : ComponentActivity() {
         // Morning brief: create channel and schedule daily alarm
         MorningBrief.createChannel(this)
         val mbPrefs = getSharedPreferences("morning_brief", android.content.Context.MODE_PRIVATE)
-        val mbHour = mbPrefs.getInt("alarm_hour", 5)
-        val mbMinute = mbPrefs.getInt("alarm_minute", 0)
+        val (mbHour, mbMinute) = MorningDefault.resolve(this, false)
         MorningBrief.schedule(this, mbHour, mbMinute)
 
         setContent {

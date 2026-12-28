@@ -2735,7 +2735,8 @@ fun TimerDialog(onDismiss: () -> Unit) {
         Triple("Read A Book", 20 * 60, "Reading done — lights out soon"),
         Triple("Wall Sit", 30, "Wall sit complete"),
         Triple("Study", 25 * 60, "Study block done - take a 5 minute break"),
-        Triple("Study Break", 5 * 60, "Break over — back to study")
+        Triple("Study Break", 5 * 60, "Break over — back to study"),
+        Triple("Laundry", 45 * 60, "Laundry complete")
     )
     var selected by remember { mutableStateOf(0) }
     var seconds by remember { mutableStateOf(secsToMmss(presets[0].second)) }
@@ -3556,7 +3557,14 @@ fun AlarmTimeDialog(onDismiss: () -> Unit) {
         confirmButton = {
             Button(
                 onClick = {
-                    morningPrefs.edit().putInt("alarm_hour", morningHour).putInt("alarm_minute", morningMinute).putBoolean("alarm_enabled", morningEnabled).apply()
+                    val oldMorningH = morningPrefs.getInt("alarm_hour", 5)
+                    val oldMorningM = morningPrefs.getInt("alarm_minute", 0)
+                    val morningEd = morningPrefs.edit().putInt("alarm_hour", morningHour).putInt("alarm_minute", morningMinute).putBoolean("alarm_enabled", morningEnabled)
+                    if (morningHour != oldMorningH || morningMinute != oldMorningM) {
+                        // A changed time lasts until 12:00 PM the next day (see MorningDefault). Setting 5:00 clears the clock.
+                        if (morningHour == 5 && morningMinute == 0) morningEd.remove("alarm_custom_set_at") else morningEd.putLong("alarm_custom_set_at", System.currentTimeMillis())
+                    }
+                    morningEd.apply()
                     if (morningEnabled) MorningBrief.schedule(context, morningHour, morningMinute) else MorningBrief.cancel(context)
                     bedtimePrefs.edit().putInt("alarm_hour", bedtimeHour).putInt("alarm_minute", bedtimeMinute).putBoolean("alarm_enabled", bedtimeEnabled).apply()
                     if (bedtimeEnabled) BedtimeAlarm.schedule(context, bedtimeHour, bedtimeMinute) else BedtimeAlarm.cancel(context)
