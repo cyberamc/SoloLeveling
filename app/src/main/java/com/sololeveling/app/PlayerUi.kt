@@ -522,7 +522,6 @@ fun TasksScreen() {
                         .clickable { showWeightScreen = true }
                         .padding(horizontal = 2.dp)
                 )
-                RaveButton { showRave = true }
                 Text(
                     text = "⏱️",
                     fontSize = 18.sp,
@@ -636,6 +635,7 @@ fun TasksScreen() {
                             .clickable { showBirthdayScreen = true }
                             .padding(horizontal = 2.dp)
                     )
+                    RaveButton { showRave = true }
                     Text(
                         text = "🔔",
                         fontSize = 18.sp,
