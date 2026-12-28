@@ -263,6 +263,7 @@ object UserReminder {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("\u23F0 " + (if (title.isBlank()) "Reminder" else title))
+            .setDeleteIntent(ReminderDismissed.pendingFor(context, id))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(contentPi)
@@ -311,13 +312,16 @@ class UserReminderReceiver : BroadcastReceiver() {
             // Swiping the Hold The Line reminder away now counts as dismissing it: no re-post. /*HOLD_NO_REPOST*/
             return
         }
+        if (intent.action == ReminderDismissed.ACTION_DISMISSED) { ReminderDismissed.mark(context, intent.getIntExtra(UserReminder.EXTRA_ID, -1)); return }
         if (intent.action != UserReminder.ACTION_FIRE) return
         val id = intent.getIntExtra(UserReminder.EXTRA_ID, -1)
         val title = intent.getStringExtra(UserReminder.EXTRA_TITLE) ?: ""
         if (id < 0) return
 
         // Show immediately, then retire the reminder server-side off the main thread.
+        ReminderDismissed.unmark(context, id)
         if (!RemindersOff.isOffToday(context)) UserReminder.showNotification(context, id, title)
+        ReminderDismissed.purgeSoon(context)
         val pending = goAsync()
         Thread {
             try {
@@ -508,6 +512,7 @@ class BedtimeAlarmReceiver : BroadcastReceiver() {
         if (intent.action != BedtimeAlarm.ACTION_FIRE) return
         // Start the alarm service with evening brief type
         if (!RemindersOff.isOffToday(context)) MorningAlarmService.start(context, MorningAlarmService.TYPE_EVENING)
+        ReminderDismissed.purgeSoon(context)
         // Reschedule for tomorrow
         val prefs = context.getSharedPreferences("bedtime_alarm", Context.MODE_PRIVATE)
         val hour = prefs.getInt("alarm_hour", 21)
@@ -577,8 +582,82 @@ class MorningBriefReceiver : BroadcastReceiver() {
         if (intent.action != MorningBrief.ACTION_FIRE) return
         // Start the alarm service (plays audio, shows full-screen)
         MorningAlarmService.start(context)
+        ReminderDismissed.purgeSoon(context)
         // Reschedule for tomorrow since we use setExact (not setRepeating)
         val (hour, minute) = MorningDefault.resolve(context, true)
         MorningBrief.schedule(context, hour, minute)
+    }
+}
+
+/**
+ * Reminders you cleared stay cleared. The phone can bring cleared notifications back when a new one arrives;
+ * this remembers which reminders you swiped away and removes them again.
+ */
+object ReminderDismissed {
+    const val ACTION_DISMISSED = "com.sololeveling.app.USER_REMINDER_DISMISSED"
+    private const val PREFS = "reminder_dismissed"
+    private const val KEY = "ids"
+    private const val NOTIF_BASE = 500000   // same as UserReminder: notification id = NOTIF_BASE + reminder id
+    private const val REQ_DISMISS = 700000
+
+    /** Delete intent for a reminder notification: fires when you swipe it away or clear it. */
+    fun pendingFor(context: android.content.Context, id: Int): android.app.PendingIntent {
+        val i = android.content.Intent(context, UserReminderReceiver::class.java).apply {
+            action = ACTION_DISMISSED
+            putExtra(UserReminder.EXTRA_ID, id)
+        }
+        return android.app.PendingIntent.getBroadcast(
+            context, REQ_DISMISS + id, i,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun prefs(context: android.content.Context) =
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun mark(context: android.content.Context, id: Int) {
+        if (id < 0) return
+        val p = prefs(context)
+        val set = HashSet<String>(p.getStringSet(KEY, emptySet()) ?: emptySet())
+        if (set.size > 300) set.clear()
+        set.add(id.toString())
+        p.edit().putStringSet(KEY, set).apply()
+    }
+
+    fun unmark(context: android.content.Context, id: Int) {
+        val p = prefs(context)
+        val set = HashSet<String>(p.getStringSet(KEY, emptySet()) ?: emptySet())
+        if (set.remove(id.toString())) p.edit().putStringSet(KEY, set).apply()
+    }
+
+    /** Remove any reminder notification that is showing even though you cleared it. */
+    fun purge(context: android.content.Context) {
+        val set = prefs(context).getStringSet(KEY, emptySet()) ?: return
+        if (set.isEmpty()) return
+        val nm = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        try {
+            for (sbn in nm.activeNotifications) {
+                if (sbn.packageName != context.packageName) continue
+                val rid = sbn.id - NOTIF_BASE
+                if (rid >= 0 && rid < 100000 && set.contains(rid.toString())) nm.cancel(sbn.id)
+            }
+        } catch (e: Exception) {
+            // Best effort.
+        }
+    }
+
+    /** Purge now, and again a moment later, since the phone may bring them back just after a new notification posts. */
+    fun purgeSoon(context: android.content.Context) {
+        val app = context.applicationContext
+        purge(app)
+        Thread {
+            try {
+                Thread.sleep(2000)
+                purge(app)
+                Thread.sleep(8000)
+                purge(app)
+            } catch (e: Exception) {
+            }
+        }.start()
     }
 }
