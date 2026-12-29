@@ -321,6 +321,7 @@ class UserReminderReceiver : BroadcastReceiver() {
         // Show immediately, then retire the reminder server-side off the main thread.
         ReminderDismissed.unmark(context, id)
         if (!RemindersOff.isOffToday(context)) UserReminder.showNotification(context, id, title)
+        ReminderDismissed.removeOlderReminders(context, id)
         ReminderDismissed.purgeSoon(context)
         val pending = goAsync()
         Thread {
@@ -640,6 +641,53 @@ object ReminderDismissed {
                 if (sbn.packageName != context.packageName) continue
                 val rid = sbn.id - NOTIF_BASE
                 if (rid >= 0 && rid < 100000 && set.contains(rid.toString())) nm.cancel(sbn.id)
+            }
+        } catch (e: Exception) {
+            // Best effort.
+        }
+    }
+
+    private val recentFired = HashMap<Int, Long>()
+
+    /**
+     * When a reminder fires, remove every older reminder notification so only the newest is ever showing.
+     * Runs now and again 2 s and 10 s later, since the phone can bring old notifications back just after a new one posts.
+     */
+    fun removeOlderReminders(context: android.content.Context, keepId: Int) {
+        val app = context.applicationContext
+        synchronized(recentFired) { recentFired[keepId] = System.currentTimeMillis() }
+        sweepOlder(app)
+        Thread {
+            try {
+                Thread.sleep(2000)
+                sweepOlder(app)
+                Thread.sleep(8000)
+                sweepOlder(app)
+            } catch (e: Exception) {
+            }
+        }.start()
+    }
+
+    private fun sweepOlder(context: android.content.Context) {
+        val now = System.currentTimeMillis()
+        val keep = HashSet<Int>()
+        synchronized(recentFired) {
+            val iter = recentFired.entries.iterator()
+            while (iter.hasNext()) {
+                val e = iter.next()
+                if (now - e.value > 60000) iter.remove() else keep.add(e.key)
+            }
+        }
+        val nm = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        try {
+            for (sbn in nm.activeNotifications) {
+                if (sbn.packageName != context.packageName) continue
+                val rid = sbn.id - NOTIF_BASE
+                if (rid < 0 || rid >= 100000 || keep.contains(rid)) continue
+                val n = sbn.notification
+                if ((n.flags and android.app.Notification.FLAG_ONGOING_EVENT) != 0) continue
+                if (n.deleteIntent == null) continue   // only the regular reminder notifications carry our delete intent
+                nm.cancel(sbn.id)
             }
         } catch (e: Exception) {
             // Best effort.
