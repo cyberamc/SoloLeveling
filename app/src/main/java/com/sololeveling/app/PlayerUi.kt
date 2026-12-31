@@ -3557,6 +3557,8 @@ fun AlarmTimeDialog(onDismiss: () -> Unit) {
         confirmButton = {
             Button(
                 onClick = {
+                    val oldMorningOn = morningPrefs.getBoolean("alarm_enabled", true)
+                    val oldBedtimeOn = bedtimePrefs.getBoolean("alarm_enabled", true)
                     val oldMorningH = morningPrefs.getInt("alarm_hour", 5)
                     val oldMorningM = morningPrefs.getInt("alarm_minute", 0)
                     val morningEd = morningPrefs.edit().putInt("alarm_hour", morningHour).putInt("alarm_minute", morningMinute).putBoolean("alarm_enabled", morningEnabled)
@@ -3568,6 +3570,8 @@ fun AlarmTimeDialog(onDismiss: () -> Unit) {
                     if (morningEnabled) MorningBrief.schedule(context, morningHour, morningMinute) else MorningBrief.cancel(context)
                     bedtimePrefs.edit().putInt("alarm_hour", bedtimeHour).putInt("alarm_minute", bedtimeMinute).putBoolean("alarm_enabled", bedtimeEnabled).apply()
                     if (bedtimeEnabled) BedtimeAlarm.schedule(context, bedtimeHour, bedtimeMinute) else BedtimeAlarm.cancel(context)
+                    AlarmReenable.record(context, "morning_brief", morningEnabled, oldMorningOn)
+                    AlarmReenable.record(context, "bedtime_alarm", bedtimeEnabled, oldBedtimeOn)
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3b82f6))
