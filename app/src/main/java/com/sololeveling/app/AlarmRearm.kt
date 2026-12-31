@@ -31,7 +31,7 @@ class AlarmRearmReceiver : BroadcastReceiver() {
 
 /**
  * Morning alarm default. The time is 5:00 AM unless it was changed in the Alarms dialog.
- * A changed time lasts until 12:00 PM the next day, then goes back to 5:00 AM.
+ * A changed time lasts until the next 12:00 PM after it was set, then goes back to 5:00 AM.
  */
 object MorningDefault {
     private const val DEFAULT_HOUR = 5
@@ -58,11 +58,11 @@ object MorningDefault {
         }
         val expiry = java.util.Calendar.getInstance().apply {
             timeInMillis = setAt
-            add(java.util.Calendar.DAY_OF_YEAR, 1)
             set(java.util.Calendar.HOUR_OF_DAY, 12)
             set(java.util.Calendar.MINUTE, 0)
             set(java.util.Calendar.SECOND, 0)
             set(java.util.Calendar.MILLISECOND, 0)
+            if (timeInMillis <= setAt) add(java.util.Calendar.DAY_OF_YEAR, 1)
         }.timeInMillis
         val checkAt = if (afterFire) {
             java.util.Calendar.getInstance().apply {
