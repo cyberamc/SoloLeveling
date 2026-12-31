@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         MorningBrief.createChannel(this)
         val mbPrefs = getSharedPreferences("morning_brief", android.content.Context.MODE_PRIVATE)
         val (mbHour, mbMinute) = MorningDefault.resolve(this, false)
-        MorningBrief.schedule(this, mbHour, mbMinute)
+        if (mbPrefs.getBoolean("alarm_enabled", true)) MorningBrief.schedule(this, mbHour, mbMinute)
 
         setContent {
             MainTabScreen()
