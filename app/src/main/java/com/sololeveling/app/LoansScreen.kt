@@ -97,6 +97,7 @@ fun LoansScreen(baseUrl: String, onBack: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     var showAdd by remember { mutableStateOf(false) }
     var deleteId by remember { mutableStateOf<Int?>(null) }
+    var editLoan by remember { mutableStateOf<LoanItem?>(null) }
 
     LaunchedEffect(tick) {
         val r = withContext(Dispatchers.IO) { try { fetchLoans(baseUrl) } catch (e: Exception) { null } }
@@ -143,6 +144,8 @@ fun LoansScreen(baseUrl: String, onBack: () -> Unit) {
                     if (next != null) Text(loMoney(next.amount), fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         color = if (d.paydayDate != null && next.dueDate <= d.paydayDate) Color(0xFFCF6679) else Color.White)
                     Spacer(Modifier.width(10.dp))
+                    Text("Edit", color = Color(0xFF7B8CDE), fontSize = 12.sp, modifier = Modifier.clickable { editLoan = l })
+                    Spacer(Modifier.width(12.dp))
                     Text("✕", color = Color(0xFF777788), fontSize = 14.sp, modifier = Modifier.clickable { deleteId = l.id })
                 }
                 Text(if (next != null) "Next: ${loShort(next.dueDate)} · ${l.left} left" else "Paid off",
@@ -193,6 +196,15 @@ fun LoansScreen(baseUrl: String, onBack: () -> Unit) {
                 title = { Text("Delete this loan and all its payments?") },
                 confirmButton = { TextButton(onClick = { val id = deleteId!!; deleteId = null; doIo { deleteLoan(baseUrl, id) } }) { Text("Delete") } },
                 dismissButton = { TextButton(onClick = { deleteId = null }) { Text("Cancel") } }
+            )
+        }
+
+        val el = editLoan
+        if (el != null) {
+            EditLoanDialog(
+                loan = el, providers = d.providers, today = d.today,
+                onSave = { body -> val id = el.id; editLoan = null; doIo { loCall(baseUrl, "PUT", "/api/loans/$id", body) } },
+                onCancel = { editLoan = null }
             )
         }
 
@@ -273,4 +285,99 @@ fun setLoanPaid(baseUrl: String, paymentId: Int, paid: Boolean) {
 
 fun deleteLoan(baseUrl: String, id: Int) {
     loCall(baseUrl, "DELETE", "/api/loans/$id")
+}
+
+private fun loEditNum(v: Double): String = String.format(java.util.Locale.US, "%.2f", v)
+
+@Composable
+private fun EditLoanDialog(
+    loan: LoanItem,
+    providers: List<String>,
+    today: String,
+    onSave: (JSONObject) -> Unit,
+    onCancel: () -> Unit
+) {
+    var provider by remember { mutableStateOf(loan.provider) }
+    var name by remember { mutableStateOf(loan.name) }
+    var amount by remember { mutableStateOf(loEditNum(loan.amount)) }
+    var error by remember { mutableStateOf("") }
+    val ids = remember { mutableStateListOf<Int>().apply { addAll(loan.payments.map { it.id }) } }
+    val dates = remember { mutableStateListOf<String>().apply { addAll(loan.payments.map { it.dueDate }) } }
+    val amts = remember { mutableStateListOf<String>().apply { addAll(loan.payments.map { loEditNum(it.amount) }) } }
+    val paidFlags = remember { mutableStateListOf<Boolean>().apply { addAll(loan.payments.map { it.paid }) } }
+    val follow = remember { mutableStateListOf<Boolean>().apply { addAll(loan.payments.map { !it.paid && Math.abs(it.amount - loan.amount) < 0.005 }) } }
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF7B8CDE),
+        unfocusedBorderColor = Color(0xFF2a2a3a), cursorColor = Color(0xFF7B8CDE))
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("Edit loan") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    providers.forEach { p ->
+                        Box(modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                            .background(if (p == provider) Color(0xFF7B8CDE) else Color(0xFF1A1A30))
+                            .clickable { provider = p }.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                            Text(p, color = if (p == provider) Color.White else Color(0xFFAAAAAA), fontSize = 12.sp)
+                        }
+                    }
+                }
+                OutlinedTextField(value = name, onValueChange = { name = it.take(80) }, singleLine = true,
+                    label = { Text("Name") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = amount, onValueChange = { v ->
+                    val nv = v.filter { c -> c.isDigit() || c == '.' }
+                    amount = nv
+                    for (i in amts.indices) if (follow[i]) amts[i] = nv
+                }, singleLine = true,
+                    label = { Text("\$ per payment") }, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                Text("Payments. Changing the amount updates unpaid payments you have not edited by hand.", fontSize = 11.sp)
+                for (i in dates.indices) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(value = dates[i], onValueChange = { dates[i] = it.take(10) }, singleLine = true,
+                            label = { Text(if (paidFlags[i]) "Due (paid)" else "Due") }, colors = fieldColors,
+                            modifier = Modifier.weight(1.3f))
+                        OutlinedTextField(value = amts[i], onValueChange = { v ->
+                            amts[i] = v.filter { c -> c.isDigit() || c == '.' }
+                            follow[i] = false
+                        }, singleLine = true, label = { Text("\$") }, colors = fieldColors,
+                            modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                        Text("\u2715", color = Color(0xFF777788), fontSize = 16.sp, modifier = Modifier.clickable {
+                            ids.removeAt(i); dates.removeAt(i); amts.removeAt(i); paidFlags.removeAt(i); follow.removeAt(i)
+                        }.padding(6.dp))
+                    }
+                }
+                TextButton(onClick = {
+                    ids.add(0); dates.add(today); amts.add(amount); paidFlags.add(false); follow.add(true)
+                }) { Text("+ Add payment") }
+                if (error.isNotEmpty()) Text(error, color = Color(0xFFCF6679), fontSize = 12.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val a = amount.toDoubleOrNull()
+                val dateRe = Regex("\\d{4}-\\d{2}-\\d{2}")
+                var bad = a == null || a <= 0
+                for (i in dates.indices) {
+                    val pa = amts[i].toDoubleOrNull()
+                    if (!dateRe.matches(dates[i]) || pa == null || pa <= 0) bad = true
+                }
+                if (bad) {
+                    error = "Amount and every payment need a valid date (YYYY-MM-DD) and an amount above 0."
+                } else {
+                    val arr = JSONArray()
+                    for (i in dates.indices) {
+                        arr.put(JSONObject().apply {
+                            if (ids[i] > 0) put("id", ids[i])
+                            put("due_date", dates[i]); put("amount", amts[i].toDouble())
+                        })
+                    }
+                    onSave(JSONObject().apply {
+                        put("provider", provider); put("name", name); put("amount", a!!); put("payments", arr)
+                    })
+                }
+            }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } }
+    )
 }
